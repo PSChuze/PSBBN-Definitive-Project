@@ -22,9 +22,9 @@ The browser entry (icon.sys in the attribute area, shown by HDD-OSD and the
 Sony browser) is the stage's: attr.bin carries "Everybody's Golf Online" for
 an English install and the disc's name for a Japanese one, and
 mingol.stage.write puts it on. PSBBN's game list reads `/res/info.sys`
-instead (`title`, `genre`, `note`). This installer does not make that file,
-but a partition from the retail installer or the older kit-based one has it,
-and the in-place update keeps it as one of the partition's own files. This
+instead (`title`, `genre`, `note`). The stage writes that file from the
+disc's INSTALL/ICON.XB (mingol.stage.stage_res); a partition from the retail
+installer or the older kit-based one has its own. This
 sets its three fields to match the language; the other fields, and the
 jacket art beside it, stay. The Japanese text is the retail installer's,
 byte for byte. A partition without the file is left as it is.

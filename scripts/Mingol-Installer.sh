@@ -546,8 +546,8 @@ mgo_accessflag
 bash "${HELPER_DIR}/feega/ensure-psbbn-feega.sh" "${DEVICE}" "${HDL_DUMP}" "${HELPER_DIR}"     "${ASSETS_DIR}" "${LOG_FILE}"
 [[ "${DEBUG_TEXT}" == 1 ]] && mgo_trace_arm
 
-# PSBBN's game list shows /res/info.sys, which a partition from the retail or
-# the kit-based installer carries and an update keeps: give it the name of the
+# PSBBN's game list shows /res/info.sys, which the stage writes from the disc
+# (a retail or kit-based partition has its own): give it the name of the
 # language the game is now in (the browser entry already has it, from attr.bin).
 mgo_now=$(mgosudo -m mingol.stage.write "${DEVICE}" --probe 2>>"${LOG_FILE}")
 if [[ "${mgo_now}" == "english" || "${mgo_now}" == "japanese" ]]; then

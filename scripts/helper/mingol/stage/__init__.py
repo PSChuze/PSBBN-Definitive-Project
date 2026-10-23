@@ -373,6 +373,51 @@ def disc_icon(root):
                      % (ICON_ENTRY.decode(), " or ".join(ICON_CONTAINERS)))
 
 
+# PSBBN's game list is built from the partition's /res/info.sys and its jacket
+# art (psbbn-game-register.sh reads the same file). The retail installer takes
+# all three from INSTALL/ICON.XB beside the icon; its info.sys there is
+# Shift-JIS and the installed one UTF-8, otherwise byte for byte the same
+# (checked against a retail-installed partition, 2026-10-15). Without them a
+# fresh install shows in HDD-OSD but never in PSBBN.
+RES_ENTRIES = (b"info.sys", b"jkt_001.png", b"jkt_cp.png")
+
+
+def stage_res(root, tree, english, note=print):
+    """tree/res/ from the disc's INSTALL/ICON.XB, with info.sys in UTF-8 and,
+    for an English install, the English title, genre and note. Returns the
+    number of files written; a disc without them leaves the install as it was."""
+    from . import xbcodec
+    from .retitle import NAMES
+    from nobunaga.retitle import set_fields
+    found = {}
+    for rel in ICON_CONTAINERS:
+        p = _path(root, rel)
+        if not os.path.isfile(p):
+            continue
+        with open(p, "rb") as f:
+            blob = f.read()
+        try:
+            items = xbcodec.decode_all(blob)
+        except Exception:                             # noqa: BLE001 - try the next container
+            continue
+        for path, data in items:
+            name = path.replace(b"\\", b"/").split(b"/")[-1].lower()
+            if name in RES_ENTRIES and name not in found:
+                found[name] = data
+    if b"info.sys" not in found:
+        note("PSBBN game list: no info.sys in the disc's %s; res/ not written"
+             % " or ".join(ICON_CONTAINERS))
+        return 0
+    text = found[b"info.sys"].decode("cp932")
+    text, _changed = set_fields(text, NAMES["english" if english else "japanese"])
+    found[b"info.sys"] = text.encode("utf-8")
+    for name, data in sorted(found.items()):
+        _write(_path(tree, "res/" + name.decode()), data)
+    note("PSBBN game list: res/ %s from the disc" % ", ".join(
+        n.decode() for n in sorted(found)))
+    return len(found)
+
+
 def build_attr(root, english):
     """The attribute area for partition + 0x1000 (English title with English text)."""
     if english:
@@ -462,6 +507,7 @@ def stage(args):
         progress("copying the game's files")
         copied = copy_tree(args.disc, tree)
         copied += copy_fmod(root, tree)
+        copied += stage_res(root, tree, bool(english), note=m.note)
         if english and englishmod.USED_PACK:
             # The pack's optional image recipes: English drawn into the
             # menu bitmaps of the player's own .XB files, each one checked
