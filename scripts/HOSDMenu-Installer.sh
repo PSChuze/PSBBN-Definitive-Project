@@ -82,6 +82,36 @@ else
     exit 1
 fi
 
+# HippaulInstaller's window runs this with HIPPAUL_ANSWERS=1 and each answer
+# in its own HIPPAUL_* variable, where a person would type it. An answer is
+# used once: one the script refuses would otherwise be asked again for ever,
+# so a second ask for it stops the install instead.
+# The installer's "press any key" pauses: under the window nobody is there to
+# press one, so the message is printed and the install carries on.
+pause() {
+    if [[ "$HIPPAUL_ANSWERS" == "1" ]]; then
+        echo "$1"
+    else
+        read -n 1 -s -r -p "$1" </dev/tty
+    fi
+}
+
+declare -A ASKED
+ask() {
+    local var="$1" prompt="$2" name="$3"
+    if [[ "$HIPPAUL_ANSWERS" == "1" ]]; then
+        if [[ -z "${!name}" || -n "${ASKED[$name]}" ]]; then
+            echo "[X] Error: the answer $name is missing or was refused (${!name})" | tee -a "${LOG_FILE}"
+            exit 1
+        fi
+        ASKED[$name]=1
+        echo "$prompt ${!name}"
+        printf -v "$var" '%s' "${!name}"
+    else
+        read -rp "$prompt " "$var"
+    fi
+}
+
 text_width() {
     python3 -c '
 from wcwidth import wcswidth
@@ -135,7 +165,7 @@ error_msg() {
     echo "${UI_TEXT[ERROR_TROUBLE]}"
     echo "${UI_TEXT[TROUBLE_URL]}"
     echo
-    read -n 1 -s -r -p "${UI_TEXT[MENU_RETURN]}" </dev/tty
+    pause "${UI_TEXT[MENU_RETURN]}"
     echo
     exit 1
 }
@@ -186,7 +216,14 @@ clean_up() {
     # Force-remove each existing map
     for map_name in $existing_maps; do
         echo "Removing existing mapper $map_name..." >> "$LOG_FILE"
-        if ! sudo dmsetup remove -f "$map_name" 2>/dev/null; then
+        # A map just unmounted can still be held for a moment (udev reads every new
+        # device), and removing it then fails though it is about to be free.
+        removed=
+        for _try in 1 2 3 4 5; do
+            if sudo dmsetup remove -f "$map_name" 2>/dev/null; then removed=1; break; fi
+            sleep 1
+        done
+        if [[ -z "$removed" ]]; then
             echo "Failed to delete mapper $map_name." >> "$LOG_FILE"
             failure=1
         fi
@@ -445,7 +482,12 @@ if ! sudo rm -rf "${STORAGE_DIR}"; then
 fi
 
 # Choose the PS2 storage device
-if [[ -n "$serialnumber" ]]; then
+# HIPPAUL_DEVICE names the drive outright, as the window chose it.
+if [[ "$HIPPAUL_ANSWERS" == "1" && -n "$HIPPAUL_DEVICE" ]]; then
+    DEVICE="$HIPPAUL_DEVICE"
+    drive_model=$(lsblk -ndo MODEL,SIZE,SERIAL "$DEVICE" | xargs)
+fi
+if [[ -z "$DEVICE" && -n "$serialnumber" ]]; then
     DEVICE=$(lsblk -p -o NAME,SERIAL | awk -v sn="$serialnumber" '$2 == sn {print $1; exit}')
     drive_model=$(lsblk -ndo VENDOR,MODEL,SIZE,SERIAL "$DEVICE" | xargs)
 fi
@@ -490,7 +532,7 @@ else
         echo
         echo "${UI_TEXT[CONFIRM_DRIVE_2]}"
         echo
-        read -rp "${UI_TEXT[CONFIRM_DRIVE_3]} (yes/no): " CONFIRM
+        ask CONFIRM "${UI_TEXT[CONFIRM_DRIVE_3]} (yes/no):" HIPPAUL_CONFIRM
 
         case "$CONFIRM" in
             yes)
@@ -499,7 +541,7 @@ else
                 ;;
             no)
                 echo
-                read -n 1 -s -r -p "${UI_TEXT[MENU_RETURN]}" </dev/tty
+                pause "${UI_TEXT[MENU_RETURN]}"
                 echo
                 exit 1
                 ;;
@@ -608,14 +650,14 @@ while true; do
     echo "${UI_TEXT[PARTITION_DRIVE_POL_1]}"
     echo "${UI_TEXT[PARTITION_DRIVE_POL_2]}"
     echo
-    read -rp "${UI_TEXT[PARTITION_DRIVE_11]} (y/n): " answer
+    ask answer "${UI_TEXT[PARTITION_DRIVE_11]} (y/n):" HIPPAUL_RESERVE
 
     if [[ "$answer" =~ ^[Yy]$ ]]; then
         echo
         echo "${UI_TEXT[PARTITION_DRIVE_12]}"
         echo "${UI_TEXT[PARTITION_SIZE_1]} $free_space GB"
         echo
-        read -rp "${UI_TEXT[PARTITION_SIZE_2]} " reserve_gb
+        ask reserve_gb "${UI_TEXT[PARTITION_SIZE_2]}" HIPPAUL_RESERVE_GB
 
         # Check if input is a valid number
         if [[ ! "$reserve_gb" =~ ^[0-9]+$ ]]; then
@@ -668,7 +710,7 @@ while true; do
     echo "${UI_TEXT[PARTITION_DRIVE_14]} $OPL_SIZE"
     echo "${UI_TEXT[PARTITION_DRIVE_18]} $reserve_gb"
     echo
-    read -rp "${UI_TEXT[PROCEED]} (y/n): " confirm
+    ask confirm "${UI_TEXT[PROCEED]} (y/n):" HIPPAUL_PROCEED
     if [[ "$confirm" =~ ^[Yy]$ ]]; then
         break
     fi
@@ -835,5 +877,5 @@ lsblk -p -o MODEL,NAME,SIZE,LABEL,MOUNTPOINT >> "${LOG_FILE}"
 
 echo "[✓] ${UI_TEXT[HOSDMENU_SUCCESS]}" | tee -a "${LOG_FILE}"
 echo
-read -n 1 -s -r -p "${UI_TEXT[MENU_RETURN]}" </dev/tty
+pause "${UI_TEXT[MENU_RETURN]}"
 echo
