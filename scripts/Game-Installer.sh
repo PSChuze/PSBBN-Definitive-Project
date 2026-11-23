@@ -37,6 +37,7 @@ ICONS_DIR="${TOOLKIT_PATH}/icons"
 ARTWORK_DIR="${ICONS_DIR}/art"
 VMC_ICON_DIR="${ICONS_DIR}/ico/vmc"
 SCRIPTS_DIR="${TOOLKIT_PATH}/scripts"
+. "${SCRIPTS_DIR}/platform/load.sh"
 HELPER_DIR="${SCRIPTS_DIR}/helper"
 ASSETS_DIR="${SCRIPTS_DIR}/assets"
 LANG_DIR="${ASSETS_DIR}/lang"
@@ -53,6 +54,10 @@ MISSING_VMC="${LOGS_DIR}/missing-vmc.log"
 GAMES_PATH="${TOOLKIT_PATH}/games"
 CONFIG_FILE="${SCRIPTS_DIR}/gamepath.cfg"
 STORAGE_DIR="${SCRIPTS_DIR}/storage"
+# macOS writes AppleDouble files when this path is under /var. /tmp does not.
+if [[ "$(uname -s)" == Darwin ]]; then
+    STORAGE_DIR="/tmp/psbbn-storage-${UID}"
+fi
 OPL="${SCRIPTS_DIR}/OPL"
 PFS_POPS_LIST="${SCRIPTS_DIR}/tmp/pfs-pops.list"
 ATA_POPS_LIST="${SCRIPTS_DIR}/tmp/ata-pops.list"
@@ -267,6 +272,8 @@ error_msg() {
 }
 
 clean_up() {
+    # The installer can be inside one of the folders removed below.
+    cd "${TOOLKIT_PATH}"
     failure=0
 
     # Remove unwanted directories inside $ICONS_DIR except 'art' and 'ico'
@@ -473,7 +480,7 @@ POPS_PATCH_DL() {
         wget -qO- 'https://www.mediafire.com/file/rznkr05pci45w5p/Hugopocked_POPStarter_Fixes_%25282023-08-11%2529.rar/file' \
         | grep -o 'https://download[^"]*Hugopocked+POPStarter+Fixes+%282023-08-11%29.rar' | head -n1)"
 
-    unrar-free x "${ASSETS_DIR}/Hugopocked_POPStarter_Fixes.rar" "$ASSETS_DIR"
+    bsdtar -xf "${ASSETS_DIR}/Hugopocked_POPStarter_Fixes.rar" -C "$ASSETS_DIR"
 }
 
 CREATE_PS1_VMC() {
@@ -667,7 +674,8 @@ CREATE_PS2_VMC() {
         vmc_file="${vmc_name}.bin"
 
         # Create VMC .bin if it doesn't already exist
-        if [[ ! -f "${OPL}/VMC/${vmc_file}" && ! -f "${OPL}/VMC/${vmc_name%_0}.bin" ]] && [[ -z "${created_vmcs[$vmc_name]}" ]]; then
+        # An empty one is what a genvmc that failed left behind.
+        if [[ ! -s "${OPL}/VMC/${vmc_file}" && ! -s "${OPL}/VMC/${vmc_name%_0}.bin" ]] && [[ -z "${created_vmcs[$vmc_name]}" ]]; then
 
             # Check available space (in KB)
             available_kb=$(df -Pk "${OPL}" | awk 'NR==2 {print $4}')
@@ -958,7 +966,7 @@ install_pops() {
             if [[ -f "${ASSETS_DIR}/POPS-binaries-main.zip" && ! -f "${ASSETS_DIR}/POPS-binaries-main.zip.st" ]]; then
                 echo | tee -a "${LOG_FILE}"
                 echo "POPS-binaries-main.zip found in ${ASSETS_DIR}. Extracting..." >> "${LOG_FILE}"
-                if ! unzip -o "${ASSETS_DIR}/POPS-binaries-main.zip" -d "${ASSETS_DIR}" >> "${LOG_FILE}" 2>&1; then
+                if ! bsdtar -xf "${ASSETS_DIR}/POPS-binaries-main.zip" -C "${ASSETS_DIR}" >> "${LOG_FILE}" 2>&1; then
                     echo "[!] Warning: Failed to extract POPS binaries." >> "${LOG_FILE}"
                     error_msg "Warning" "${UI_TEXT[WARN_INSTALL_POPS_1]}"
                 fi
@@ -970,7 +978,7 @@ install_pops() {
                     echo "[!] Warning: Failed to download POPS binaries." >> "${LOG_FILE}"
                     error_msg "Warning" "Failed to download POPS binaries."
                 fi
-                if ! unzip -o "${ASSETS_DIR}/POPS-binaries-main.zip" -d "${ASSETS_DIR}" >> "${LOG_FILE}" 2>&1; then
+                if ! bsdtar -xf "${ASSETS_DIR}/POPS-binaries-main.zip" -C "${ASSETS_DIR}" >> "${LOG_FILE}" 2>&1; then
                     error_msg "Warning" "${UI_TEXT[WARN_INSTALL_POPS_2]}"
                 fi
             fi
@@ -1131,6 +1139,10 @@ install_elf() {
             app_name=$(echo "$app_name" | sed -E 's/^[pP][aA][cC][kK][eE][dD][[:space:]]*//')
             app_name=$(echo "$app_name" | sed -E 's/[pP][aA][cC][kK][eE][dD].*//')
 
+            # Remove "pkd"
+            app_name=$(echo "$app_name" | sed -E 's/^[pP][kK][dD][[:space:]]*//')
+            app_name=$(echo "$app_name" | sed -E 's/[pP][kK][dD].*//')
+
             app_name=$(echo "$app_name" | sed 's/\.*$//') # Trim trailing full stops
 
             AppDB_check=$(printf '%s' "$app_name" | sed 's/[^[:alnum:]]//g' | tr '[:lower:]' '[:upper:]')
@@ -1144,6 +1156,9 @@ install_elf() {
                 ;;
             OPL08CHILDPROOF*)
                 AppDB_check="OPL08CHILDPROOF"
+                ;;
+            OPLRA*)
+                AppDB_check="OPLRA"
                 ;;
             OPL*|OPNPS2LD*)
                 AppDB_check="OPNPS2LD"
@@ -1177,6 +1192,9 @@ install_elf() {
                 ;;
             ESR*)
                 AppDB_check="ESR"
+                ;;
+            SUPERMARIO64*)
+                AppDB_check="GME_SM64"
                 ;;
             *)
                 AppDB_check="$AppDB_check"
@@ -1606,6 +1624,10 @@ get_display_path() {
         # For Linux paths, display_path is the same as GAMES_PATH
         display_path="$GAMES_PATH"
     fi
+    # macOS runs the installer from a temporary copy; show the project's folder.
+    if [[ "$(uname -s)" == Darwin ]]; then
+        display_path=$(platform_display_path "$display_path")
+    fi
 }
 
 mapper_probe() {
@@ -1634,7 +1656,7 @@ mapper_probe() {
     done <<< "$dm_output"
 
     # 5) Export base mapper path
-    MAPPER="/dev/mapper/${DEVICE_CUT}-"
+    MAPPER="$(platform_mapper_prefix "$DEVICE_CUT")"
 }
 
 mount_cfs() {
@@ -3365,14 +3387,13 @@ if [ "$APP_COUNT" -gt 0 ]; then
 
                 case "$key" in
                     title) title="$value" ;;
-                    Title) title_short="$value" ;;
                     boot) elf="$value" ;;
                     Developer) publisher="$value" ;;
                     Title_ID) title_id="$value" ;;
                 esac
             done < "$dir/title.cfg"
 
-            if [ -z "$title" ] || [ -z "$title_short" ] || [ -z "$elf" ]; then
+            if [ -z "$title" ] || [ -z "$elf" ]; then
                 continue
             fi
 
@@ -3381,6 +3402,9 @@ if [ "$APP_COUNT" -gt 0 ]; then
                 title_id="${title_id:0:12}"
                 title_id="${title_id^^}"
             fi
+
+            title="${title#\[*\]}"
+            title="${title#"${title%%[![:space:]]*}"}"
 
             if [[ $folder_name =~ ^(...)\_ ]]; then
                 category="${BASH_REMATCH[1]}"
@@ -3394,7 +3418,7 @@ if [ "$APP_COUNT" -gt 0 ]; then
             esac
 
             cat >> "${APPS_LIST}" <<EOL
-$title_short|$title_id|$publisher|$category|ata:/APPS/$folder_name/$elf||$pp_name
+$title|$title_id|$publisher|$category|ata:/APPS/$folder_name/$elf||$pp_name
 EOL
 
             i=$((i + 1))
@@ -3496,17 +3520,20 @@ if [[ -s "$PS2_LIST" || -s "$APPS_LIST" ]]; then
                 
                 if [[ -s "$png_file" ]]; then
                     echo "[✓] Successfully downloaded artwork for $title_id" >> "${LOG_FILE}"
-
-                    cp "$png_file" "${OPL}/ART/${elf}_COV.png" 2>> "${LOG_FILE}" || {
-                        echo "[X] Error: Failed to create ${OPL}/ART/${elf}_COV.png" >> "${LOG_FILE}"
-                        error_msg "Error" "${UI_TEXT[ERROR_CREATE]} ${OPL}/ART/${elf}_COV.png"
-                    }
-                    echo "Created: ${OPL}/ART/${elf}_COV.png"  >> "${LOG_FILE}"
                 else
                     rm -f "$png_file"
                     echo "$title_id,$title,$elf" >> "${MISSING_APP_ART}"
                 fi
             fi
+
+            if [[ -s "$png_file" ]]; then
+                cp "$png_file" "${OPL}/ART/${elf}_COV.png" 2>> "${LOG_FILE}" || {
+                    echo "[X] Error: Failed to create ${OPL}/ART/${elf}_COV.png" >> "${LOG_FILE}"
+                    error_msg "Error" "${UI_TEXT[ERROR_CREATE]} ${OPL}/ART/${elf}_COV.png"
+                }
+                echo "Created: ${OPL}/ART/${elf}_COV.png"  >> "${LOG_FILE}"
+            fi
+
             i=$((i + 1))
             show_progress "$i" "$ART_TOTAL"
         done
@@ -3956,7 +3983,8 @@ swap_select_btn=$OPL_ENTER
 EOL
 
 echo "R3CONFIGURATOR Language: $R3CONFIG_LANG" >> "${LOG_FILE}"
-if [[ -d "${OPL}/APPS/SYS_R3CONFIGURATOR" ]]; then
+if [[ -f "${OPL}/APPS/SYS_R3CONFIGURATOR/r3configurator.elf" ]]; then
+    R3CONFIG_INSTALLED="YES"
     if [[ -f "${OPL}/APPS/SYS_R3CONFIGURATOR/r3configurator.cnf" ]]; then
         sed -i \
         -e '/^default_language[[:space:]]*=/d' \
@@ -3985,7 +4013,8 @@ EOL
 fi
 
 echo "wLE Language: $WLE_LANG" >> "${LOG_FILE}"
-if [[ -d "${OPL}/APPS/APP_WLE-R3Z" ]]; then
+if [[ -f "${OPL}/APPS/APP_WLE-R3Z/WLE-R3Z.ELF" ]]; then
+    WLE_INSTALLED="YES"
     if [[ -f "${OPL}/APPS/APP_WLE-R3Z/LAUNCHELF.CNF" ]]; then
         sed -i \
         -e '/^language[[:space:]]*=/d' \
@@ -4167,9 +4196,17 @@ echo -n "${UI_TEXT[GAME_INSTALLER_52]}"
 
 cp "${STORAGE_DIR}/__sysconf/osdmenu/OSDMBR.CNF" "${OSDMBR_CNF}"
 
-# Remove any existing boot_square lines
+# Remove any existing boot_ lines
 sed -i '/^boot_square/d' "${OSDMBR_CNF}" 2>> "${LOG_FILE}"
 sed -i '/^boot_triangle/d' "${OSDMBR_CNF}" 2>> "${LOG_FILE}"
+
+if [ "$WLE_INSTALLED" = "YES" ]; then
+    sed -i '/^boot_start/d' "$OSDMBR_CNF" 2>>"$LOG_FILE"
+fi
+
+if [ "$R3CONFIG_INSTALLED" = "YES" ]; then
+    sed -i '/^boot_select/d' "$OSDMBR_CNF" 2>>"$LOG_FILE"
+fi
 
 # Ensure the file ends with a new line
 [ -n "$(tail -c1 "$OSDMBR_CNF" | tr -d '\n')" ] && echo >> "$OSDMBR_CNF"
@@ -4181,13 +4218,11 @@ sed -i '/^boot_triangle/d' "${OSDMBR_CNF}" 2>> "${LOG_FILE}"
         echo 'boot_square_arg1 = -mode=ata'
     fi
 
-    if [[ -f "${OPL}/APPS/APP_WLE-R3Z/WLE-R3Z.ELF" ]]; then
-        sed -i '/^boot_start/d' "${OSDMBR_CNF}" 2>> "${LOG_FILE}"
+    if [ "$WLE_INSTALLED" = "YES" ]; then
         echo 'boot_start = ata:/APPS/APP_WLE-R3Z/WLE-R3Z.ELF'
     fi
 
-    if [[ -f "${OPL}/APPS/SYS_R3CONFIGURATOR/r3configurator.elf" ]]; then
-        sed -i '/^boot_select/d' "${OSDMBR_CNF}" 2>> "${LOG_FILE}"
+    if [ "$R3CONFIG_INSTALLED" = "YES" ]; then
         echo 'boot_select = ata:/APPS/SYS_R3CONFIGURATOR/r3configurator.elf'
     fi
 
@@ -4289,9 +4324,14 @@ cp "${MISSING_ICON}" "${ICONS_DIR}/ico/tmp" >> "${LOG_FILE}" 2>&1
 
 cd "${ICONS_DIR}/ico/tmp/"
 rm *.png >/dev/null 2>&1
-zip -r "${ARTWORK_DIR}/tmp/ico.zip" * >/dev/null 2>&1
+if ! bsdtar -acf "${ARTWORK_DIR}/tmp/ico.zip" * >/dev/null 2>&1; then
+    rm -f "${ARTWORK_DIR}/tmp/ico.zip"
+fi
+
 cd "${ARTWORK_DIR}/tmp/" 
-zip -r "${ARTWORK_DIR}/tmp/art.zip" * >/dev/null 2>&1
+if ! bsdtar -acf "${ARTWORK_DIR}/tmp/art.zip" * >/dev/null 2>&1; then
+    rm -f "${ARTWORK_DIR}/tmp/art.zip"
+fi
 
 if [ -f "${ARTWORK_DIR}/tmp/art.zip" ]; then
     echo "Contributing to the PSBBN art & HDD-OSD databases..." >> "${LOG_FILE}"

@@ -37,6 +37,8 @@ LANG_DIR="${ASSETS_DIR}/lang"
 SOURCES_LIST="/etc/apt/sources.list"
 LOG_FILE="${TOOLKIT_PATH}/logs/setup.log"
 arch="$(uname -m)"
+PYTHON="python3"
+VENV_DIR="scripts/venv"
 
 LANG_FILE="$1"
 
@@ -118,7 +120,20 @@ EOF
 echo "${UI_TEXT[INSTALL_DEP]}"
 
 # Detect package manager and install packages
-if [ -x "$(command -v apt-get)" ]; then
+# macOS: Homebrew provides the tools. The scripts run from an overlay, so the
+# Python environment is created in the repository and linked into the overlay.
+if [[ "$(uname -s)" = "Darwin" ]]; then
+    if ! command -v brew >/dev/null 2>&1; then
+        echo "Homebrew not found." >> "${LOG_FILE}"
+        error_msg "Homebrew is required on macOS. Install it from https://brew.sh, then run ./PSBBN-Definitive-Patch.sh again."
+    fi
+    formulae=$(grep -v -E '^[[:space:]]*(#|$)' "${SCRIPTS_DIR}/platform/darwin/formulae.txt" | tr '\n' ' ')
+    # shellcheck disable=SC2086
+    brew install $formulae 2>&1 | tee -a "${LOG_FILE}"
+    PYTHON="$(brew --prefix)/bin/python3"
+    export PKG_CONFIG_PATH="$(brew --prefix icu4c)/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+    VENV_DIR="${PSBBN_REPO:-$TOOLKIT_PATH}/scripts/venv"
+elif [ -x "$(command -v apt-get)" ]; then
     if [[ "$arch" = "x86_64" ]]; then
         sudo dpkg --add-architecture i386
         i386="libc6:i386"
@@ -128,20 +143,54 @@ if [ -x "$(command -v apt-get)" ]; then
     # newest PyICU wheel builds from source and stops at "Python.h: No such
     # file or directory" without it. The Fedora list below has always had its
     # equivalent, python3-devel.
-    sudo apt-get -q update && sudo apt-get install -y axel imagemagick xxd python3 python3-venv python3-pip python3-dev bc rsync curl zip unzip wget ffmpeg lvm2 libfuse2 dosfstools e2fsprogs libc-bin exfatprogs exfat-fuse util-linux fdisk parted bchunk build-essential libicu-dev pkg-config ffmpegthumbnailer binfmt-support unrar-free dmsetup $i386 2>&1 | tee -a "${LOG_FILE}"
+    sudo apt-get -q update && sudo apt-get install -y axel imagemagick xxd python3 python3-venv python3-pip python3-dev bc rsync curl wget ffmpeg lvm2 libfuse2 dosfstools e2fsprogs libc-bin exfatprogs exfat-fuse util-linux fdisk parted bchunk build-essential libicu-dev pkg-config ffmpegthumbnailer binfmt-support libarchive-tools dmsetup $i386 2>&1 | tee -a "${LOG_FILE}"
 # Or if user is on Fedora-based system, do this instead
 elif [ -x "$(command -v dnf)" ]; then
     if [[ "$arch" = "x86_64" ]]; then
         i386="glibc.i686"
     fi
     sudo dnf install -y https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm 2>&1 | tee -a "${LOG_FILE}"
-    sudo dnf install -y gcc-c++ axel ImageMagick xxd python3 python3-devel python3-pip bc rsync curl zip unzip wget ffmpeg lvm2 fuse-libs dosfstools e2fsprogs glibc-common exfatprogs fuse-exfat util-linux parted bchunk libicu-devel pkgconf ffmpegthumbnailer unrar-free device-mapper $i386 2>&1 | tee -a "${LOG_FILE}"
+    sudo dnf install -y gcc-c++ axel ImageMagick xxd python3 python3-devel python3-pip bc rsync curl wget ffmpeg lvm2 fuse-libs dosfstools e2fsprogs glibc-common exfatprogs fuse-exfat util-linux parted bchunk libicu-devel pkgconf ffmpegthumbnailer libarchive bsdtar device-mapper $i386 2>&1 | tee -a "${LOG_FILE}"
 # Or if user is on Arch-based system, do this instead
 elif [ -x "$(command -v pacman)" ]; then
     if [[ "$arch" = "x86_64" ]]; then
         i386="lib32-glibc"
     fi
-    sudo pacman -S --needed --noconfirm axel imagemagick xxd python pyenv python-pip bc rsync curl zip unzip wget ffmpeg lvm2 fuse2 dosfstools e2fsprogs glibc exfatprogs util-linux parted bchunk base-devel icu pkgconf ffmpegthumbnailer unrar-free device-mapper $i386 2>&1 | tee -a "${LOG_FILE}"
+    sudo pacman -S --needed --noconfirm axel imagemagick xxd python pyenv python-pip bc rsync curl wget ffmpeg lvm2 fuse2 dosfstools e2fsprogs glibc exfatprogs util-linux parted bchunk base-devel icu pkgconf ffmpegthumbnailer libarchive device-mapper $i386 2>&1 | tee -a "${LOG_FILE}"
+# Or if user is on Gentoo-based system, do this instead
+elif [ -x "$(command -v emerge)" ]; then
+    if [[ "$arch" = "x86_64" ]]; then
+        i386="glibc"
+    fi
+    # Check if device-mapper is in the user's kernel
+    # First, see if it's built into the kernel or if it's a module and currently loaded
+    if grep -q "device-mapper" /proc/devices 2>/dev/null && ! lsmod 2>/dev/null | grep -q "^dm_mod"; then :
+    # If it's not built in or loaded, check if it's built as a module but not currently loaded
+    elif modprobe -n dm_mod &>/dev/null || lsmod 2>/dev/null | grep -q "^dm_mod"; then   
+        # If it's not loaded, attempt to load it
+        if sudo modprobe dm_mod 2>/dev/null; then :
+        else
+            echo "Error: Failed to load the 'dm_mod' kernel module." >> "${LOG_FILE}"
+            error_msg "${UI_TEXT[SETUP_FAILED]} ${LOG_FILE}"
+        fi
+    else
+    # If it's not present at all, halt and throw this error message
+        echo "Error: device-mapper (CONFIG_BLK_DEV_DM) is missing from your kernel."  >> "${LOG_FILE}"
+        echo "Please rebuild your kernel with CONFIG_BLK_DEV_DM=y or CONFIG_BLK_DEV_DM=m before running this installer."  >> "${LOG_FILE}"
+        error_msg "${UI_TEXT[SETUP_FAILED]} ${LOG_FILE}"
+    fi
+    sudo mkdir -p /etc/portage/package.use
+    cat << 'EOF' | sudo tee /etc/portage/package.use/psbbn-installer > /dev/null
+    # Specific USE requirements for PSBBN installer dependencies
+sys-fs/lvm2 lvm
+media-video/ffmpeg opus
+EOF
+# Swap deprecated exfat-utils with exfatprogs if present
+    if portageq has_version / sys-fs/exfat-utils &>/dev/null; then
+        echo "Please remove sys-fs/exfat-utils manually before running this script again." >> "${LOG_FILE}"
+        error_msg "${UI_TEXT[SETUP_FAILED]} ${LOG_FILE}"
+    fi
+    sudo emerge --sync && sudo USE='lvm' emerge --update --quiet --quiet-fail --changed-use --ask net-misc/axel media-gfx/imagemagick dev-util/xxd dev-lang/python dev-python/pip sys-devel/bc net-misc/rsync net-misc/curl net-misc/wget media-video/ffmpeg sys-fs/lvm2 sys-fs/fuse:0 sys-fs/dosfstools sys-fs/e2fsprogs sys-fs/exfatprogs sys-apps/util-linux sys-block/parted app-cdr/bchunk dev-libs/icu dev-util/pkgconf media-video/ffmpegthumbnailer app-arch/libarchive $i386 2>&1 | tee -a "${LOG_FILE}"
 elif [ -n "$IN_NIX_SHELL" ]; then
     echo Running in Nix environment - packages should be provided by flake and setup should not be run. >> "${LOG_FILE}"
     error_msg "${UI_TEXT[ERROR_NIX]}"
@@ -160,16 +209,12 @@ fi
 
 # Python virtual environment setup
 (
-    # --clear rebuilds an existing environment. Without it a venv left broken by
-    # an earlier run is reused as-is: python3 -m venv reports success, activate
-    # never validates anything, and the first real use fails with
-    # "venv/bin/pip: cannot execute: required file not found", which is the
-    # venv's own python3 missing from the shebang rather than a missing pip.
-    python3 -m venv --clear scripts/venv >> "${LOG_FILE}" 2>&1 || {
+    rm -rf "$VENV_DIR"
+    "$PYTHON" -m venv "$VENV_DIR" >> "${LOG_FILE}" 2>&1 || {
         echo "Failed to create Python virtual environment." >> "${LOG_FILE}"
         error_msg "${UI_TEXT[ERROR_PYTHON_ENV_1]}"
     }
-    source scripts/venv/bin/activate || {
+    source "$VENV_DIR/bin/activate" || {
         echo "Failed to activate the Python virtual environment." >> "${LOG_FILE}"
         error_msg "${UI_TEXT[ERROR_PYTHON_ENV_2]}"
     }
@@ -181,6 +226,9 @@ fi
 ) &
 PID=$!
 spinner $PID "${UI_TEXT[SETUP_PYTHON]}"
+if [[ "$(uname -s)" = "Darwin" && ! -e scripts/venv ]]; then
+    ln -s "$VENV_DIR" scripts/venv
+fi
 
 # The block above runs in a background subshell, so the error_msg calls inside it
 # exit that subshell and not this script. Without this the run reports the real

@@ -10,7 +10,7 @@ param(
 )
 
 # the version of this script itself, useful to know if a user is running the latest version
-$version = "1.3.0"
+$version = "1.3.1"
 
 # the label of the WSL machine. Still based on Debian, but this label makes sure we get the
 # machine created by this script and not some pre-existing Debian the user had.
@@ -596,65 +596,8 @@ function main {
     " -ForegroundColor Red
     Exit
   }
-  
-  # if a folder with the previous name of the git repository exists,
-  # rename it and move the git remote origin to the new url
-  wsl -d $wslLabel --cd "~" -- [ -d ./PSBBN-Definitive-English-Patch ] `
-    `&`& `( `
-      mv ./PSBBN-Definitive-English-Patch ./PSBBN-Definitive-Project `
-      `&`& cd PSBBN-Definitive-Project/ `
-      `&`& git remote set-url origin $gitRepo `
-    `)
 
-  # clone the PSBBN repo into ~, or move an existing clone onto $gitRepo/$gitBranch.
-  # An existing clone was made by an earlier version of this script and still has
-  # upstream as its origin, so the remote is repointed before the fetch; without
-  # that the fetch asks upstream for a branch it does not have. checkout -B forces
-  # the branch to what was just fetched, which also covers a clone sitting on main.
-  Write-Host
-  wsl -d $wslLabel --cd "~" -- [ -d PSBBN-Definitive-Project/.git ] `
-    `&`& `( `
-      cd PSBBN-Definitive-Project/ `
-      `&`& git remote set-url origin $gitRepo `
-      `&`& git fetch origin $gitBranch `
-      `&`& git checkout -B $gitBranch origin/$gitBranch `
-    `) `
-    `|`| git clone -b $gitBranch $gitRepo
-
-  # the line above is a shell || chain: when the update path fails, the clone
-  # fallback fails too because the folder is already there, and the toolkit would
-  # then be run from whatever stale tree is in ~.
-  #
-  # Checking the branch name alone is not enough. Once a clone is on $gitBranch
-  # it stays on it, so a checkout that fails on a later run leaves the name
-  # matching while the tree sits on an older commit, and the run silently uses
-  # code that was meant to be replaced. Compare the commit as well.
-  $repoBranch = (wsl -d $wslLabel --cd "~/PSBBN-Definitive-Project" -- git rev-parse --abbrev-ref HEAD) -join ""
-  $repoHead   = (wsl -d $wslLabel --cd "~/PSBBN-Definitive-Project" -- git rev-parse HEAD) -join ""
-  $repoWant   = (wsl -d $wslLabel --cd "~/PSBBN-Definitive-Project" -- git rev-parse origin/$gitBranch) -join ""
-  # When the distribution is missing, every command above failed and its error
-  # text lands in these variables. Say that rather than reporting it as a
-  # checkout on the wrong commit and advising a delete inside a distribution
-  # that is not there.
-  if ($repoBranch -match 'no distribution|WSL_E_DISTRO_NOT_FOUND') {
-    Write-Host "
-    The '$wslLabel' WSL distribution is not available, so nothing could be
-    checked out. Install it and run this script again:
-      wsl --install --distribution Debian --version 2 --name $wslLabel
-    " -ForegroundColor Red
-    Exit
-  }
-  if ($repoBranch.Trim() -ne $gitBranch -or $repoHead.Trim() -eq "" -or $repoHead.Trim() -ne $repoWant.Trim()) {
-    Write-Host "
-    Could not put ~/PSBBN-Definitive-Project on the latest '$gitBranch'.
-    branch: '$repoBranch'
-    commit: '$repoHead'
-    wanted: '$repoWant'
-    Delete it inside WSL and run this script again:
-      wsl -d $wslLabel -- rm -rf ~/PSBBN-Definitive-Project
-    " -ForegroundColor Red
-    Exit
-  }
+  setupRepository
 
   if (-Not ($isWslInstalled)) {
     Write-Host "------- Linux magic finishes ---------`n"
@@ -1134,6 +1077,69 @@ function preventsPickingWslPath ($path) {
     $(T 'warn_08')
     $(T 'warn_09')
     " -ForegroundColor Yellow
+    Exit
+  }
+}
+
+# set up the PSBBN-Definitive-Project git repository in the WSL machine
+function setupRepository {
+  
+  # if a folder with the previous name of the git repository exists,
+  # rename it and move the git remote origin to the new url
+  wsl -d $wslLabel --cd "~" -- [ -d ./PSBBN-Definitive-English-Patch ] `
+    `&`& `( `
+      mv ./PSBBN-Definitive-English-Patch ./PSBBN-Definitive-Project `
+      `&`& cd PSBBN-Definitive-Project/ `
+      `&`& git remote set-url origin $gitRepo `
+    `)
+
+  # clone the PSBBN repo into ~, or move an existing clone onto $gitRepo/$gitBranch.
+  # An existing clone was made by an earlier version of this script and still has
+  # upstream as its origin, so the remote is repointed before the fetch; without
+  # that the fetch asks upstream for a branch it does not have. checkout -B forces
+  # the branch to what was just fetched, which also covers a clone sitting on main.
+  Write-Host
+  wsl -d $wslLabel --cd "~" -- [ -d PSBBN-Definitive-Project/.git ] `
+    `&`& `( `
+      cd PSBBN-Definitive-Project/ `
+      `&`& git remote set-url origin $gitRepo `
+      `&`& git fetch origin $gitBranch `
+      `&`& git checkout -B $gitBranch origin/$gitBranch `
+    `) `
+    `|`| git clone -b $gitBranch $gitRepo
+
+  # the line above is a shell || chain: when the update path fails, the clone
+  # fallback fails too because the folder is already there, and the toolkit would
+  # then be run from whatever stale tree is in ~.
+  #
+  # Checking the branch name alone is not enough. Once a clone is on $gitBranch
+  # it stays on it, so a checkout that fails on a later run leaves the name
+  # matching while the tree sits on an older commit, and the run silently uses
+  # code that was meant to be replaced. Compare the commit as well.
+  $repoBranch = (wsl -d $wslLabel --cd "~/PSBBN-Definitive-Project" -- git rev-parse --abbrev-ref HEAD) -join ""
+  $repoHead   = (wsl -d $wslLabel --cd "~/PSBBN-Definitive-Project" -- git rev-parse HEAD) -join ""
+  $repoWant   = (wsl -d $wslLabel --cd "~/PSBBN-Definitive-Project" -- git rev-parse origin/$gitBranch) -join ""
+  # When the distribution is missing, every command above failed and its error
+  # text lands in these variables. Say that rather than reporting it as a
+  # checkout on the wrong commit and advising a delete inside a distribution
+  # that is not there.
+  if ($repoBranch -match 'no distribution|WSL_E_DISTRO_NOT_FOUND') {
+    Write-Host "
+    The '$wslLabel' WSL distribution is not available, so nothing could be
+    checked out. Install it and run this script again:
+      wsl --install --distribution Debian --version 2 --name $wslLabel
+    " -ForegroundColor Red
+    Exit
+  }
+  if ($repoBranch.Trim() -ne $gitBranch -or $repoHead.Trim() -eq "" -or $repoHead.Trim() -ne $repoWant.Trim()) {
+    Write-Host "
+    Could not put ~/PSBBN-Definitive-Project on the latest '$gitBranch'.
+    branch: '$repoBranch'
+    commit: '$repoHead'
+    wanted: '$repoWant'
+    Delete it inside WSL and run this script again:
+      wsl -d $wslLabel -- rm -rf ~/PSBBN-Definitive-Project
+    " -ForegroundColor Red
     Exit
   }
 }

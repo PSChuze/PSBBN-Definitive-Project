@@ -1,6 +1,6 @@
 # PSBBN Definitive Project
 
-| **English** | [Português (Brasil)](https://github.com/CosmicScale/PSBBN-Definitive-Project/blob/main/README-PT-BR.md) |
+| **English** | [Português (Brasil)](https://github.com/CosmicScale/PSBBN-Definitive-Project/blob/main/README-PT-BR.md) | [Español](https://github.com/CosmicScale/PSBBN-Definitive-Project/blob/main/README-SPA.md) |
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://github.com/CosmicScale/PSBBN-Definitive-Project/blob/main/LICENSE)  
 This is the Definitive Project for Sony's "PlayStation Broadband Navigator" software (also known as BB Navigator or PSBBN) for the "PlayStation 2" (PS2) video game console.
@@ -62,6 +62,19 @@ Both installation options offer:
 - [Optional extras](#optional-extras) such as installing [PS2 Linux](#install-ps2-linux)
 
 # Changelog
+
+**November 01, 2026 - Online System Updates Restored!**
+<p></p>
+
+[![PSBBN Update: Online System Updates Restored!](https://github.com/user-attachments/assets/f783552d-b7ba-4e5d-a516-cf998b26a353)](https://youtu.be/GNqpk_AuRhk)
+
+- PSBBN now supports downloading system updates directly to the PS2 console via a custom update server. This feature requires PSBBN Definitive Patch v4.3.0. Update using the [Update PS2 System Software](#update-ps2-system-software) option.
+
+**October 23, 2026 - macOS Support**
+- The PSBBN Definitive Project installer is now compatible with macOS. See [installing on macOS](#installing-on-macos) for details.
+
+**September 29, 2026 - Gentoo Linux Support**
+- The PSBBN Definitive Project installer is now compatible with Gentoo Linux. See [installing on Linux](#installing-on-linux) for details.
 
 **September 17, 2026 - Compressed Games, Widescreen Hacks, Improved Homebrew installer**
 <p></p>
@@ -732,10 +745,10 @@ For the best experience, a PS2 Fat model (SCPH-30000 to SCPH-55000 series) is re
 - [PSBBN](#psbbn) does not support third-party HDD adapters[*](#known-issues). Third-party adapters are only supported for [HOSDMenu-only installation](#install-hosdmenu-only).
 - [PSBBN](#psbbn) and [HOSDMenu](#hosdmenu) are both compatible with PS2 Slim SCPH-700xx models using an IDE Resurrector (or equivalent hardware mod), and early PS2 models (SCPH-10000 to SCPH-18000 series) with an official external HDD enclosure. [Additional setup is required for both configurations](#early-scph-1000018000-and-slim-scph-700xx-consoles).
 
-The **PSBBN Definitive Project** requires an x86-64 or ARM64 PC for installation. Connect the HDD or SSD to the PC via SATA or a USB adapter.
+The **PSBBN Definitive Project** requires an x86-64 or ARM64 PC for installation. Apple silicon Macs are also supported. Connect the HDD or SSD to the computer via SATA or a USB adapter.
 
 ## Installing on Linux
-64-bit Debian-based distributions using `apt`, Arch-based distributions using `pacman`, and Fedora-based[*](#troubleshooting) distributions using `dnf` are supported. Nix-based systems are also supported via flakes. Recommended distributions are Linux Mint, Debian, and for Raspberry Pi, Raspberry Pi OS.
+64-bit Debian-based distributions using `apt`, Arch-based distributions using `pacman`, Fedora-based[*](#troubleshooting) distributions using `dnf`, and Gentoo-based distributions using `emerge` are supported. Nix-based systems are also supported via flakes. Recommended distributions are Linux Mint, Debian, and for Raspberry Pi, Raspberry Pi OS.
 
 **The PSBBN Definitive Project is a rolling release. To get automatic updates and the latest bug fixes, you must install the scripts using `git clone`.**
 
@@ -750,12 +763,29 @@ Clone the repository:
 ```
 git clone -b playonline https://github.com/PSChuze/PSBBN-Definitive-Project.git
 ```
-
 You can then change to the `PSBBN-Definitive-Project` directory and run `PSBBN-Definitive-Patch.sh`:
 ```
 cd PSBBN-Definitive-Project
 ./PSBBN-Definitive-Patch.sh
 ```
+## Installing on macOS
+Install [Homebrew](https://brew.sh) if it is not already installed. If `brew` asks for the Xcode Command Line Tools, install them and run `brew` again.
+
+**The PSBBN Definitive Project is a rolling release. To get automatic updates and the latest bug fixes, you must install the scripts using `git clone`.**
+
+Clone the repository:
+```
+git clone https://github.com/CosmicScale/PSBBN-Definitive-Project.git
+```
+You can then change to the `PSBBN-Definitive-Project` directory and run `PSBBN-Definitive-Patch.sh`:
+```
+cd PSBBN-Definitive-Project
+./PSBBN-Definitive-Patch.sh
+```
+**NOTE:**  
+- When installing [PSBBN and HOSDMenu](#install-psbbn-and-hosdmenu) or [HOSDMenu only](#install-hosdmenu-only), a warning window will appear with the message: “The disk you attached was not readable by this computer.” Click **Ignore** to dismiss the warning.
+- Always exit the **[PSBBN Definitive Project Main Menu](main-menu)** by pressing `q`. Before you unplug the drive, eject it from Finder.
+
 ## Installing on Windows
 The recommended way to install the **PSBBN Definitive Project** on Windows is by using the **PSBBN Launcher for Windows**. The **PSBBN Launcher for Windows** is compatible with Windows 10 and 11 Home editions; other editions may not be compatible. For a trouble-free experience, make sure Windows is fully up to date.
 
@@ -1288,7 +1318,7 @@ The full readme can be found [here](https://github.com/pcm720/OSDMenu/blob/main/
 **Warning: Manually creating new APA partitions on your PS2 drive and exceeding the allocated space for APA will corrupt the drive.**
 
 ## Early (SCPH-10000–18000) and Slim (SCPH-700xx) Consoles
-The **PSBBN Definitive Project** can be installed on PS2 Slim **SCPH-700xx** models with an [IDE Resurrector](https://gusse.in/shop/ps2-modding-parts/ide-resurrector-origami-v0-7-flex-cable-for-ps2-slim-spch700xx/) or similar hardware mod. Installing to an SD card is not supported on Windows. For PSBBN compatibility, an SATA adapter must be used, such as the [iFlash-Sata v10](https://www.iflash.xyz/store/iflash-sata-v10/).
+The **PSBBN Definitive Project** can be installed on PS2 Slim **SCPH-700xx** models with an [IDE Resurrector](https://gusse.in/shop/ps2-modding-parts/ide-resurrector-origami-v0-7-flex-cable-for-ps2-slim-spch700xx/) or similar hardware mod. Installing to an SD card is not supported on Windows. For PSBBN compatibility, a SATA adapter must be used, such as the [iFlash-Sata v10](https://www.iflash.xyz/store/iflash-sata-v10/).
 
 You must also download the [External HDD Drivers](https://israpps.github.io/FreeMcBoot-Installer/test/8_Downloads.html). Extract the files and place `hddload.irx`, `dev9.irx`, and `atad.irx` in the appropriate system folder for your region on an **official Sony PS2 Memory Card**:
 
@@ -1312,6 +1342,7 @@ You must also download the [External HDD Drivers](https://israpps.github.io/Free
 - Raspberry Pi OS
 - Windows 10 Home Edition
 - Windows 11 Home Edition
+- macOS 27
 
 ## Problems Running the Script
 
@@ -1335,9 +1366,13 @@ wsl --unregister PSBBN
 3. Ensure you have an active internet connection. If you are using a VPN, try disabling it
 4. Run the `PSBBN-Launcher-For-Windows.ps1` script again
 
-**If you are using [Linux](#installing-on-linux) and experience issues:**
+**If you are using [macOS](#installing-on-macos) and the script exits before the menu:**
+`/bin/bash` on macOS is too old for this script. Install Homebrew bash with `brew install bash` and run `./PSBBN-Definitive-Patch.sh` again. If a partition write fails, confirm `e2fsprogs` and `mtools` are installed and that the administrator prompt was approved. If this does not resolve the issue, continue with the steps below.
+
+**If you are using [Linux](#installing-on-linux) or [macOS](#installing-on-macos) and experience issues:**
 1. Delete the `PSBBN-Definitive-Project` folder
-2. Re-Clone the repository with the following command:
+2. Restart your computer
+3. Re-Clone the repository with the following command:
 ```
 git clone -b playonline https://github.com/PSChuze/PSBBN-Definitive-Project.git
 ```
@@ -1398,7 +1433,22 @@ If PS2 games do not appear in the games list in [NHDDL](#nhddl) or [OPL](#open-p
 4. Use a different official Sony Network Adapter or third-party HDD adapter
 5. Use a different PS2 console
 
-## Reporting issues
+## Known Issues
+- PSBBN will freeze at the "PlayStation 2" logo when booting, if a third-party, unofficial HDD adapter is used. **An official Sony Network Adapter is required**.
+- PSBBN will freeze when launching games or apps if a mod chip is active. To use PSBBN, mod chips must be disabled.
+- In PSBBN, the × and ○ button swap is only supported on DualShock 2 controllers
+- In PSBBN, the media buttons on the PS2 DVD Remote Control are only supported on SCPH-5000x consoles with a built-in IR receiver. The remote control can behave erratically if no controller is plugged into Controller Port 1.
+- MiniDisc support is broken as of patch version 2.10 and above. I hope to fix this in a future update  
+- PSBBN defaults to a Japanese on-screen keyboard. A US English keyboard is also available. Press SELECT repeatedly to switch to it. Due to a bug, the spacebar on the US English keyboard doesn’t work. Instead, use the △ button on the controller to enter a space.
+- Music installed with the Music Installer is only playable if written to the first 3 GB of the music partition. Music ripped from audio CDs in the [Music Channel](#music-channel) is unaffected and can use the full capacity of the partition.
+- PSBBN only supports dates up to the end of 2030. When setting the time and date, the year must be set to 2030 or below.
+- Japanese PSBBN installations will fail on drives smaller than 128 GB
+- exFAT partition cannot exceed 2 TB. When using a larger drive, remaining space beyond that will be unusable.
+- **wLaunchELF** and other native PS2 apps may fail to create APA partitions on the PS2 drive. To avoid drive corruption, new APA partitions should only be created using the version of **PFS Shell** included with this project.
+- APA partitions must not be created beyond the space reserved for APA during installation. Doing so will overwrite data on the exFAT partition.
+- Instances in feega where some Japanese text couldn't be translated due to it being hard-coded in an encrypted file. Atok software has not been translated. 
+
+## Reporting Issues
 If you have tried the relevant steps above and the problem persists, check for an existing issue or open a new one [here](https://github.com/CosmicScale/PSBBN-Definitive-Project/issues).  
 Please include all relevant log files:
 - `setup.log`
@@ -1409,21 +1459,6 @@ Please include all relevant log files:
 - `media.log`
 
 **Linux** users can find these logs in `PSBBN-Definitive-Project/logs`. **Windows** users can find these logs in the folder where their games and media files are stored.
-
-# Known Issues
-- PSBBN will freeze at the "PlayStation 2" logo when booting, if a third-party, unofficial HDD adapter is used. **An official Sony Network Adapter is required**.
-- PSBBN will freeze when launching games or apps if a mod chip is active. To use PSBBN, mod chips must be disabled.  
-- Instances in feega where some Japanese text couldn't be translated due to it being hard-coded in an encrypted file. Atok software has not been translated.  
-- MiniDisc support is broken as of patch version 2.10 and above. I hope to fix this in a future update  
-- PSBBN's default on-screen keyboard is set to Japanese. However, a US English on-screen keyboard has been added, though you’ll need to press the `SELECT` button multiple times to switch to it. There's a bug where spacebar doesn't work on the US English on-screen keyboard, but you can enter a space by pressing the **△** button on the controller instead.  
-- In PSBBN, the × and ○ button swap is only supported on DualShock 2 controllers
-- In PSBBN, the media buttons on the PS2 DVD Remote Control are only supported on SCPH-5000x consoles with a built-in IR receiver. The remote control can behave erratically if no controller is plugged into Controller Port 1.
-- Music installed with the Music Installer is only playable if written to the first 3 GB of the music partition. Music ripped from audio CDs in the [Music Channel](#music-channel) is unaffected and can use the full capacity of the partition.
-- PSBBN only supports dates up to the end of 2030. When setting the time and date, the year must be set to 2030 or below.
-- Japanese PSBBN installations will fail on drives smaller than 128 GB
-- exFAT partition cannot exceed 2 TB. When using a larger drive, remaining space beyond that will be unusable.
-- **wLaunchELF** and other native PS2 apps may fail to create APA partitions on the PS2 drive. To avoid drive corruption, new APA partitions should only be created using the version of **PFS Shell** included with this project.
-- APA partitions must not be created beyond the space reserved for APA during installation. Doing so will overwrite data on the exFAT partition.
 
 # Credits
 **PSBBN Definitive Project - Copyright © 2024-2026 by [CosmicScale](https://github.com/CosmicScale)**

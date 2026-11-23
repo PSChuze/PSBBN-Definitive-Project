@@ -26,6 +26,13 @@ if [ -z "$BASH_VERSION" ]; then
     exit 1
 fi
 
+# macOS /bin/bash is 3.2 and stops on ${var,,} and declare -A, so this
+# block comes first and uses only bash 3.2 syntax.
+if [[ "$(uname -s)" == Darwin && -z "${PSBBN_DARWIN_ENTERED:-}" ]]; then
+    export PSBBN_DARWIN_ENTERED=1
+    exec "$(cd "$(dirname "$0")" && pwd)/scripts/platform/darwin/enter.sh" "$@"
+fi
+
 [[ -t 0 && -t 1 ]] || exit 1
 
 echo -e "\e[8;45;110t"
@@ -374,36 +381,59 @@ git_update() {
         # Check the current status of the repository
         LOCAL=$(git rev-parse @)
         REMOTE=$(git rev-parse @{u})
-        BASE=$(git merge-base @ @{u})
 
         if [ "$LOCAL" = "$REMOTE" ]; then
-            echo "No updates available — running the latest version." >> "${LOG_FILE}"
+            echo "No updates available — running the latest version of the PSBBN Definitive Project script." >> "${LOG_FILE}"
         else
-            echo "Downloading updates..." >> "${LOG_FILE}"
-            echo "${UI_TEXT[UPDATE_GIT_1]}"
-            # Get a list of files that have changed remotely
-            UPDATED_FILES=$(git diff --name-only "$LOCAL" "$REMOTE")
+            if [ "$wsl" = "true" ]; then
+                echo "[X] Error: Git pull failed." >> "${LOG_FILE}"
+                error_msg "${UI_TEXT[ERROR_GIT_1]}" " " "${UI_TEXT[ERROR_TROUBLE]}" " " "${UI_TEXT[TROUBLE_URL_2]}"
+            else
+                echo "Downloading updates..." >> "${LOG_FILE}"
+                echo "${UI_TEXT[UPDATE_GIT_1]}"
 
-            if [ -n "$UPDATED_FILES" ]; then
-                echo "Files updated in the remote repository:" >> "${LOG_FILE}"
-                echo "${UI_TEXT[UPDATE_GIT_2]}"
-                echo "$UPDATED_FILES" | tee -a "${LOG_FILE}"
+                # Get a list of files that have changed remotely
+                UPDATED_FILES=$(git diff --name-only "$LOCAL" "$REMOTE")
 
-                # Reset only the files that were updated remotely (discard local changes to them)
-                echo "$UPDATED_FILES" | xargs git checkout -- >> "${LOG_FILE}" 2>&1
+                if [ -n "$UPDATED_FILES" ]; then
+                    echo "Files updated in the remote repository:" >> "${LOG_FILE}"
+                    echo "${UI_TEXT[UPDATE_GIT_2]}"
+                    echo "$UPDATED_FILES" | tee -a "${LOG_FILE}"
 
-                # Pull the latest changes
-                if ! git pull --ff-only >> "${LOG_FILE}" 2>&1; then
-                    echo "[X] Error: Git pull failed." >> "${LOG_FILE}"
-                    error_msg "${UI_TEXT[ERROR_GIT_1]}" "git clone https://github.com/CosmicScale/PSBBN-Definitive-Project.git" "${UI_TEXT[ERROR_GIT_2]}"
+                    # Prepare the working tree for the update
+                    while IFS= read -r file; do
+                        [ -z "$file" ] && continue
+
+                        # Does this path exist in the current LOCAL commit?
+                        if git cat-file -e "${LOCAL}:${file}" 2>/dev/null; then
+                            # Existing tracked file:
+                            # discard local modifications so the remote version can be pulled.
+                            git checkout "$LOCAL" -- "$file" >> "${LOG_FILE}" 2>&1
+                        else
+                            # New file in the remote:
+                            # remove it if an untracked local file is occupying the path.
+                            if [ -e "$file" ] || [ -L "$file" ]; then
+                                if ! git ls-files --error-unmatch -- "$file" >/dev/null 2>&1; then
+                                    echo "Removing conflicting untracked file: $file" >> "${LOG_FILE}"
+                                    rm -rf -- "$file"
+                                fi
+                            fi
+                        fi
+                    done <<< "$UPDATED_FILES"
+
+                    # Pull the latest changes
+                    if ! git pull --ff-only >> "${LOG_FILE}" 2>&1; then
+                        echo "[X] Error: Git pull failed." >> "${LOG_FILE}"
+                        error_msg "${UI_TEXT[ERROR_GIT_1]}" " " "${UI_TEXT[ERROR_TROUBLE]}" " " "${UI_TEXT[TROUBLE_URL_2]}"
+                    fi
+                    echo
+                    echo "[✓] The repository has been successfully updated." >> "${LOG_FILE}"
+                    echo "[✓] ${UI_TEXT[UPDATE_GIT_3]}"
+                    echo
+                    read -n 1 -s -r -p "${UI_TEXT[UPDATE_GIT_4]}" </dev/tty
+                    echo
+                    exit 0
                 fi
-                echo
-                echo "[✓] The repository has been successfully updated." >> "${LOG_FILE}"
-                echo "[✓] ${UI_TEXT[UPDATE_GIT_3]}"
-                echo
-                read -n 1 -s -r -p "${UI_TEXT[UPDATE_GIT_4]}" </dev/tty
-                echo
-                exit 0
             fi
         fi
     fi
@@ -529,8 +559,6 @@ check_dep(){
     check_cmd bc
     check_cmd rsync
     check_cmd curl
-    check_cmd zip
-    check_cmd unzip
     check_cmd wget
     check_cmd ffmpeg
     check_cmd lvm
@@ -543,8 +571,12 @@ check_dep(){
     check_cmd bchunk
     check_cmd pkg-config
     check_cmd ffmpegthumbnailer
-    check_cmd unrar-free
+    check_cmd bsdtar
     check_cmd dmsetup
+    if [[ "$(uname -s)" == Darwin ]]; then
+        # The shims answer for the Linux tool names; check the packages behind them.
+        "${SCRIPTS_DIR}/platform/darwin/check-deps.sh" >> "$LOG_FILE" 2>&1 || MISSING=1
+    fi
 
     if ! pkg-config --exists icu-i18n 2>/dev/null; then
         echo "[X] libicu-dev not found." >> "$LOG_FILE"
@@ -567,11 +599,11 @@ check_dep(){
     echo >> "$LOG_FILE"
     echo "--- exFAT support ---" >> "$LOG_FILE"
 
-    if grep -qw exfat /proc/filesystems; then
+    if grep -qw exfat /proc/filesystems 2>/dev/null; then
         echo "[✓] Native kernel exFAT support detected." >> "$LOG_FILE"
     else
         sudo modprobe exfat 2>/dev/null
-        if grep -qw exfat /proc/filesystems; then
+        if grep -qw exfat /proc/filesystems 2>/dev/null; then
             echo "[✓] Native kernel exFAT support detected (after modprobe)." >> "$LOG_FILE"
         elif command -v mount.exfat-fuse &>/dev/null; then
             echo "[✓] FUSE-based exFAT support detected (mount.exfat-fuse)." >> "$LOG_FILE"
@@ -745,6 +777,7 @@ activate_python() {
         return
     fi
 
+    echo >> "${LOG_FILE}"
     echo "Activating Python virtual environment..." >> "${LOG_FILE}"
     # Try activating the virtual environment twice before failing
     if ! source "${SCRIPTS_DIR}/venv/bin/activate" 2>>"${LOG_FILE}"; then
@@ -823,12 +856,6 @@ display_menu() {
     printf "%*s%s " "$((padding - 3))" "" "${UI_TEXT[MENU_PROMPT]}"
 }
 
-check_required_files
-
-if [ "$wsl" = "false" ]; then
-        git_update
-fi
-
 trap 'echo; exit 130' INT
 trap copy_log EXIT
 
@@ -861,8 +888,12 @@ if [[ "$arch" != "x86_64" && "$arch" != "aarch64" ]]; then
     exit 1
 fi
 
+git_update
+
+check_required_files
+
 # Detect WSL
-if grep -qi microsoft /proc/version; then
+if grep -qi microsoft /proc/version 2>/dev/null; then
     # Detect distro
     if [ -f /etc/os-release ]; then
         . /etc/os-release
@@ -886,6 +917,8 @@ if ! check_dep; then
     if ! "${TOOLKIT_PATH}/scripts/Setup.sh" $LANG_FILE; then
         exit 1
     else
+        # Forget where commands were found before Setup.sh installed packages.
+        hash -r
         check_dep || {
             echo "[X] Error: Dependencies still missing after setup." >> "${LOG_FILE}"
             error_msg "${UI_TEXT[ERROR_CHECK_DEP]}"
@@ -973,7 +1006,13 @@ else
     fi
 fi
 
-echo "UPDATE: $UPDATE" >> "$LOG_FILE"
+echo >> "$LOG_FILE"
+
+if [ "$UPDATE" == "NO" ]; then
+    echo "PS2 System software is up to date." >> "$LOG_FILE"
+else
+    echo "PS2 System software update available." >> "$LOG_FILE"
+fi
 
 if [ -f "${ASSETS_DIR}/lang/changelog_main_$LANG_FILE.txt" ]; then
     SPLASH
