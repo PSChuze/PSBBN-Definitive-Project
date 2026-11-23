@@ -1502,11 +1502,13 @@ NET_FILES=("__sysconf/etc/bnnetwork/netcnf000.dat" "__linux.1/etc/netcnf000.dat"
            "__linux.1/etc/ppp/chap-secrets")
 NET_KEEP=""
 if [ "$MODE" = "update" ] && [ "$OS" = "PSBBN" ] && { [ "$PSBBN_UPDATE" != "no" ] || [ "$LANG_UPDATE" != "no" ]; }; then
-    NET_KEEP=$(mktemp -d)
+    # kept in the logs folder, not a temporary one: if the update stops part
+    # way, the player's own settings are still on the PC to put back
+    NET_KEEP="${TOOLKIT_PATH}/logs/network-kept-$(date +%Y%m%d-%H%M%S)"
     for f in "${NET_FILES[@]}"; do
         if sudo test -f "${STORAGE_DIR}/$f"; then
             mkdir -p "${NET_KEEP}/$(dirname "$f")"
-            sudo cp -a "${STORAGE_DIR}/$f" "${NET_KEEP}/$f" >> "${LOG_FILE}" 2>&1 &&
+            sudo cp "${STORAGE_DIR}/$f" "${NET_KEEP}/$f" >> "${LOG_FILE}" 2>&1 &&
                 echo "Keeping the drive's $f" >> "${LOG_FILE}"
         fi
     done
@@ -1543,9 +1545,10 @@ fi
 if [ -n "$NET_KEEP" ]; then
     for f in "${NET_FILES[@]}"; do
         if sudo test -f "${NET_KEEP}/$f"; then
-            sudo cp -a "${NET_KEEP}/$f" "${STORAGE_DIR}/$f" >> "${LOG_FILE}" 2>&1 || {
-                echo "[X] Error: Failed to put back the drive's $f" >> "${LOG_FILE}"
-                error_msg "${UI_TEXT[ERROR_INSTALL_PSBBN]}"
+            # contents only: the PFS mount refuses the owner and times cp -a sets
+            sudo cp "${NET_KEEP}/$f" "${STORAGE_DIR}/$f" >> "${LOG_FILE}" 2>&1 || {
+                echo "[X] Error: Failed to put back the drive's $f (a copy is in $NET_KEEP)" >> "${LOG_FILE}"
+                error_msg "${UI_TEXT[ERROR_INSTALL_PSBBN]}" " " "$NET_KEEP"
             }
         fi
     done
