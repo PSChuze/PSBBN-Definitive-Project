@@ -1009,7 +1009,7 @@ else
 
     UPDATE_SPLASH
 
-    # HIPPAUL_DEVICE names the drive outright, as the window chose it: with
+    # HIPPAUL_UPDATE_DEVICE: HIPPAUL_DEVICE names the drive outright, as the window chose it: with
     # two PS2 drives attached the label search below finds either one.
     if [[ "$HIPPAUL_ANSWERS" == "1" && -n "$HIPPAUL_DEVICE" ]]; then
         DEVICE="$HIPPAUL_DEVICE"
@@ -1491,6 +1491,27 @@ if [ "$MODE" = "install" ]; then
     mkdir -p "${STORAGE_DIR}/__common/Your Saves" 2>> "${LOG_FILE}"
 fi
 
+# The patch and language packs carry network files from the console they were
+# made on (its netcnf000.dat, encoded with that console's i.Link ID, and its
+# ISP's DNS servers in resolv.conf). An update keeps the drive's own, so the
+# player's network settings survive it; a new install takes the patch's.
+NET_FILES=("__sysconf/etc/bnnetwork/netcnf000.dat" "__linux.1/etc/netcnf000.dat"
+           "__linux.1/etc/resolv.conf" "__linux.1/etc/sysconfig/network"
+           "__linux.1/etc/sysconfig/network-scripts/ifcfg-eth0"
+           "__linux.1/etc/ppp/pppoe.conf" "__linux.1/etc/ppp/pap-secrets"
+           "__linux.1/etc/ppp/chap-secrets")
+NET_KEEP=""
+if [ "$MODE" = "update" ] && [ "$OS" = "PSBBN" ] && { [ "$PSBBN_UPDATE" != "no" ] || [ "$LANG_UPDATE" != "no" ]; }; then
+    NET_KEEP=$(mktemp -d)
+    for f in "${NET_FILES[@]}"; do
+        if sudo test -f "${STORAGE_DIR}/$f"; then
+            mkdir -p "${NET_KEEP}/$(dirname "$f")"
+            sudo cp -a "${STORAGE_DIR}/$f" "${NET_KEEP}/$f" >> "${LOG_FILE}" 2>&1 &&
+                echo "Keeping the drive's $f" >> "${LOG_FILE}"
+        fi
+    done
+fi
+
 if [ "$PSBBN_UPDATE" != "no" ]; then
     echo "Installing PSBBN Update..." >> "${LOG_FILE}"
     ALL_ERRORS=$(sudo tar zxpf "${PSBBN_PATCH}" -C "${STORAGE_DIR}/" 2>&1 >/dev/null)
@@ -1517,6 +1538,19 @@ if [ "$LANG_UPDATE" != "no" ]; then
         }
 
     fi
+fi
+
+if [ -n "$NET_KEEP" ]; then
+    for f in "${NET_FILES[@]}"; do
+        if sudo test -f "${NET_KEEP}/$f"; then
+            sudo cp -a "${NET_KEEP}/$f" "${STORAGE_DIR}/$f" >> "${LOG_FILE}" 2>&1 || {
+                echo "[X] Error: Failed to put back the drive's $f" >> "${LOG_FILE}"
+                error_msg "${UI_TEXT[ERROR_INSTALL_PSBBN]}"
+            }
+        fi
+    done
+    sudo rm -rf "$NET_KEEP"
+    echo "Put back the drive's network settings." >> "${LOG_FILE}"
 fi
 
 # Feega: our CA as PSBBN's ROOT_ED.cer, and the English Feega screens for eng (after the language
