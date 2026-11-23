@@ -1009,7 +1009,13 @@ else
 
     UPDATE_SPLASH
 
-    DEVICE=$(sudo blkid -t TYPE=exfat | grep OPL | awk -F: '{print $1}' | sed 's/[0-9]*$//')
+    # HIPPAUL_DEVICE names the drive outright, as the window chose it: with
+    # two PS2 drives attached the label search below finds either one.
+    if [[ "$HIPPAUL_ANSWERS" == "1" && -n "$HIPPAUL_DEVICE" ]]; then
+        DEVICE="$HIPPAUL_DEVICE"
+    else
+        DEVICE=$(sudo blkid -t TYPE=exfat | grep OPL | awk -F: '{print $1}' | sed 's/[0-9]*$//')
+    fi
 
     if [[ -z "$DEVICE" ]]; then
         echo "[X] Error: Unable to detect the PS2 drive." >> "${LOG_FILE}"
