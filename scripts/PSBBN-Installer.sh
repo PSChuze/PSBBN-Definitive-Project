@@ -1545,8 +1545,10 @@ fi
 if [ -n "$NET_KEEP" ]; then
     for f in "${NET_FILES[@]}"; do
         if sudo test -f "${NET_KEEP}/$f"; then
-            # contents only: the PFS mount refuses the owner and times cp -a sets
-            sudo cp "${NET_KEEP}/$f" "${STORAGE_DIR}/$f" >> "${LOG_FILE}" 2>&1 || {
+            # removed first and copied as contents only, as tar does: the PFS
+            # mount cannot overwrite a file, nor set the owner and times cp -a sets
+            { sudo rm -f "${STORAGE_DIR}/$f" &&
+              sudo cp "${NET_KEEP}/$f" "${STORAGE_DIR}/$f"; } >> "${LOG_FILE}" 2>&1 || {
                 echo "[X] Error: Failed to put back the drive's $f (a copy is in $NET_KEEP)" >> "${LOG_FILE}"
                 error_msg "${UI_TEXT[ERROR_INSTALL_PSBBN]}" " " "$NET_KEEP"
             }
