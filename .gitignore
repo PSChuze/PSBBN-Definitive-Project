@@ -17,6 +17,7 @@ games/APPS/*.elf
 games/APPS/*.ELF
 scripts/tmp
 scripts/assets/Hugopocked POPStarter Fixes (2023-08-11)/
+scripts/assets/dep/
 logs/
 *.log
 *.gz
@@ -81,3 +82,4 @@ path.cfg
 *.hook-unproven
 __pycache__/
 games/POPN/
+scripts/assets/OPL/user_id
