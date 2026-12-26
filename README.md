@@ -13,7 +13,7 @@ PSBBN is official Sony software for the PlayStation 2, released exclusively in J
 - Watching videos in the Movie Channel
 - Transferring photos from a digital camera and viewing them in the Photo Channel
 
-The **PSBBN Definitive Project** (formerly the PSBBN Definitive English Patch) began in 2023 as an English-language patch for PSBBN, but steadily expanded well beyond its original scope. This project now supports multiple languages and aims to provide the ultimate setup for the PlayStation 2's internal drive.
+The **PSBBN Definitive Project** (formerly the PSBBN Definitive English Patch) began in 2023 as an English-language patch for PSBBN, but steadily expanded well beyond its original scope. This project now supports multiple languages and strives to preserve the original aesthetic and experience of PSBBN while introducing quality-of-life improvements, with the aim of providing the ultimate setup for the PlayStation 2's internal hard drive.
 
 You can find out more about the original PSBBN software on [Wikipedia](https://en.wikipedia.org/wiki/PlayStation_Broadband_Navigator) and follow the development of this project on my [YouTube channel](https://www.youtube.com/@CosmicScaleFactor).
 
@@ -65,7 +65,27 @@ Both installation options offer:
 
 # Changelog
 
-**November 26th, 2026 - Goodbye POPStarter! Hello Ember, RetroAchievements, RiptOPL & More!**
+**December 23, 2026 - PSBBN System Software Updates Fully Restored!**
+
+<img width="480" height="480" alt="5 1 2-mini" src="https://github.com/user-attachments/assets/8ec7ea4a-db7a-4a62-b347-560b9fc36bf1" />
+
+In a previous PSBBN Definitive Project update, online system updates were restored, but functionality was limited to updating the main menu.
+
+With version 5.1.2, full system software updates are now supported. Updates will be digitally signed, and this release adds the public key PSBBN needs to verify them. With HOSDMenu MBR also receiving an update, these were the final pieces of the puzzle required.
+
+To update, select [Update PS2 System Software](#update-ps2-system-software) from the PSBBN Definitive Project [Main Menu](#main-menu). After updating to version 5.1.2, all future updates will be served online direct to your console.
+
+**December 15, 2026 - Russian localisation**  
+The PSBBN Definitive Project is now fully localised into Russian. Windows users should download the latest [PSBBN Launcher for Windows](#installing-on-windows). You can change the language of your [PSBBN](#psbbn) installation via the [Optional Extras](#optional-extras) menu.
+
+**December 12, 2026 - PSBBN Definitive Patch 5.1.0**
+- You can now change the behaviour of the ○ button in PSBBN **System Settings**, choosing between *Enter* and *Back*. When set to *Back*, the button prompts at the bottom of the screen are now displayed in the correct orientation, with "Enter" on the left and "Back" on the right.
+- The UI is now significantly faster and smoother thanks to the removal of encrypted system files and numerous other optimisations.
+- Support has been added for downloading and installing unencrypted games via the [Internet Channel](#internet-channel).
+
+To update, select [Update PS2 System Software](#update-ps2-system-software) from the PSBBN Definitive Project [Main Menu](#main-menu).
+
+**November 26, 2026 - Goodbye POPStarter! Hello Ember, RetroAchievements, RiptOPL & More!**
 
 <p></p>
 
@@ -189,7 +209,7 @@ Both installation options offer:
 - Customise the order in which categories appear, such as PS2 Games, PS1 Games, Launchers, and Applications, giving you full control over how your library is organised.
 
 **OSDMenu:**
-- [OSDMenu MBR](#osdmenu-mbr) and [HOSDMenu](#hosdmenu) updated to [v1.3.0](#https://github.com/pcm720/OSDMenu/releases/tag/v1.3.0).
+- [OSDMenu MBR](#osdmenu-mbr) and [HOSDMenu](#hosdmenu) updated to [v1.3.0](https://github.com/pcm720/OSDMenu/releases/tag/v1.3.0).
 - Reduced [PSBBN](#psbbn) boot time.
 - Added support for additional [gamepad launch keys](#boot-options). All keys are now supported except `L3` and `R3`.
 - [R3CONFIGURATOR](#r3configurator) updated to [v1.3.0](https://github.com/saildot4k/R3CONFIGURATOR/releases/tag/v1.3.0).
@@ -197,7 +217,7 @@ Both installation options offer:
 **Other Changes:**
 - POPSLoader updated to latest rolling release
 - Easier ATA BDM Assault Driver Installation with POPSLoader
-- [wLaunchELF_R3Z](#wlaunchelf-r3z) updated to [v4.75](#https://github.com/saildot4k/wLaunchELF_R3Z/releases/tag/v4.75)
+- [wLaunchELF_R3Z](#wlaunchelf-r3z) updated to [v4.75](https://github.com/saildot4k/wLaunchELF_R3Z/releases/tag/v4.75)
 - Language setting for [wLaunchELF_R3Z](#wlaunchelf-r3z) and POPSLoader are now automatically set.
 - [Button configuration](#reassign-cross-and-circle-buttons) setting for [wLaunchELF_R3Z](#wlaunchelf-r3z) is now automatically set.
 - Added a Brazilian Portuguese translation of the [PSBBN Definitive Project README](https://github.com/CosmicScale/PSBBN-Definitive-Project/blob/main/README-PT-BR.md).
@@ -215,7 +235,7 @@ Both installation options offer:
 - The **PSBBN Definitive Project** scripts have been fully localised into English, Japanese, French, Spanish, German, Italian, and Brazilian Portuguese. Your operating system's language is detected automatically, and the project runs in that language, defaulting to English if it is not available. **Windows** users will need to update to the latest version of the **[PSBBN Launcher for Windows](https://github.com/CosmicScale/PSBBN-Definitive-Project/releases/download/latest/PSBBN-Launcher-For-Windows.ps1)** for this feature to work.
 - The [Game Installer](#install-games-and-apps) now features a [Game Selector](#game-selector), allowing you to select which games to display in the [Game Collection](#game-collection) and [Browser](#hosdmenu). If you have a large collection, limiting the number of displayed games can improve your browsing experience.
 - PS1 games are now installed to the exFAT partition alongside your PS2 games and apps, removing the space limitations caused by APA. Previously installed games will remain on the `POPS` partition and will still be playable. To play PS1 games from the exFAT partition, you **MUST** install the ATA BDM Assault drivers on a PS2 Memory Card.
-- PS1 games stored on an [SMB network share](#launching-ps1-games-from-smb) can now be launched from the [Game Collection](#game-collection) and [Browser](#hosdmenu). Place a renamed `POPSTARTER.ELF` with the `SB.` prefix in the `POPS` folder, then run the [Game Installer](#install-games-and-apps).
+- PS1 games stored on an [SMB network share](#launching-ps1-games-from-smb-and-external-devices) can now be launched from the [Game Collection](#game-collection) and [Browser](#hosdmenu). Place a renamed `POPSTARTER.ELF` with the `SB.` prefix in the `POPS` folder, then run the [Game Installer](#install-games-and-apps).
 - The POPSLoader application has been added. This allows you to easily browse and load PS1 games. POPSLoader can be launched from the [Game Collection](#game-collection) or Navigator Menu, the [HOSDMenu](#hosdmenu) Browser or system menu, and by holding [△](#boot-options) at boot.
 - POPSLoader integration has been added to the [Game Installer](#install-games-and-apps), game artwork is automatically downloaded for all your PS1 games.
 - **wLaunchELF-ISR** has been replaced with [wLaunchELF-R3Z](#wlaunchelf-r3z), adding support for managing files on the internal drive's exFAT partition. It can now be launched at boot by holding the [START](#boot-options) button.
@@ -287,7 +307,7 @@ Both installation options offer:
 - General improvements
 
 **March 27, 2026 - Virtual Memory Cards (VMCs) for PS2 games**
-- The **[Game Installer](#game-and-app-installer)** now offers the option to enable **[VMCs](#virtual-memory-cards)** for PS2 games. No additional setup is necessary
+- The **[Game Installer](#install-games-and-apps)** now offers the option to enable **[VMCs](#virtual-memory-cards)** for PS2 games. No additional setup is necessary
 - This feature is compatible with both **OPL** and **NHDDL**
 - Supports **[VMC Groups](#virtual-memory-cards)**
 
@@ -459,7 +479,7 @@ Patches **HDD-OSD** and introduces several improvements:
 - **[Game Installer](#install-games-and-apps)** now requires **PSBBN Definitive Project v4.0.0** and above or **[HOSDMenu-only](#install-hosdmenu-only)**
 - Adds support for **[HOSDMenu](#hosdmenu)**-only setups
 - Updates **[OSDMenu MBR](#osdmenu-mbr)** and **[HOSDMenu](#hosdmenu)** if newer versions are available
-- Updates the **Navigator Menu** with shortcuts to your selected game launcher (**OPL** or **NHDDL**), **[HOSDMenu](#hosdmenu)** and **[wLaunchELF_ISR](#wlaunchelf_isr)**
+- Updates the **Navigator Menu** with shortcuts to your selected game launcher (**OPL** or **NHDDL**), **[HOSDMenu](#hosdmenu)** and **wLaunchELF_ISR**
 - Updates the **[HOSDMenu](#hosdmenu)** config to display installed homebrew apps in the **OSDSYS menu**
 - Automatically converts PS1 `BIN/CUE` files to `VCD` and PS2 `BIN/CUE` file to `ISO`
 - PS1 games are now copied and synced through `PFS FUSE` using `rsync`, with visible progress during transfer
@@ -507,7 +527,7 @@ Patches **HDD-OSD** and introduces several improvements:
 
 **General:**
 - Added support for ARM64 systems. Tested on a Raspberry Pi with the latest version of Raspberry Pi OS
-- `BOOT.ELF` replaced with [SAS-compliant](#save-application-system-sas) [wLaunchELF_ISR](#wlaunchelf_isr) version 4.43x_isr-bb13043
+- `BOOT.ELF` replaced with [SAS-compliant](#save-application-system-sas) wLaunchELF_ISR version 4.43x_isr-bb13043
 - Removed `PS1VModeNeg.elf`
 - Changes locale setting from `en_US.UTF-8` to `C.UTF-8` (some systems lacked `en_US.UTF-8`), ensuring script output and logs remain in English and preventing related failures
 - Improved handling of mounting and unmounting APA partitions
@@ -604,7 +624,7 @@ Patch v2.11 can be installed by running the [PSBBN Installer script](#install-ps
 - Adds support for VMC Groups and bug fixes.
 
 **wLaunchELF**
-- Upgraded to [wLaunchELF v4.43x_isr](#wlaunchelf_isr). Improves stability, and adds support for exFAT on external drives and MMCE (SD card browsing on MemCard Pro 2/SD2PSX).
+- Upgraded to wLaunchELF v4.43x_isr. Improves stability, and adds support for exFAT on external drives and MMCE (SD card browsing on MemCard Pro 2/SD2PSX).
 
 </details>
 
@@ -686,7 +706,7 @@ Patch v2.11 can be installed by running the [PSBBN Installer script](#install-ps
 
 - Added support for the [Save Application System (SAS)](#save-application-system-sas). `PSU` files can now also be placed in the local `games/APPS` folder on your PC and will be installed by the `03-Game-Installer.sh` script
 - Added support for HDD-OSD to the `03-Game-Installer.sh` script. 3D icons are now downloaded from the [HDD-OSD Icon Database](https://github.com/cosmicscale/hdd-osd-icon-database)
-- New script: [04-Extras.sh](#optional-extras). Added ability to install HDD-OSD and [PlayStation 2 Basic Boot Loader (PS2BBL)](#playstation-2-basic-boot-loader-ps2bbl)
+- New script: [04-Extras.sh](#optional-extras). Added ability to install HDD-OSD and PlayStation 2 Basic Boot Loader (PS2BBL)
 - Make your own HDD-OSD icons with the [HDD-OSD Icon Templates](https://github.com/CosmicScale/HDD-OSD-Icon-Database/releases/download/v1.0.0/HDD-OSD-Icon-Templates.zip)
 - Translate PSBBN using the [Translation Pack](https://github.com/CosmicScale/PSBBN-Definitive-Project/issues/299) to localize the software into different languages.
 
@@ -1216,17 +1236,19 @@ The **Definitive Patch** enhances and extends its functionality, offering:
 - Large HDD support — originally limited to 128 GB. Drives up to 2 TB are now supported using [APA-Jail](#apa-jail)
 - Online system updates redirected to a custom server, allowing definitive patch updates to be installed directly to your console.
 - [Launch PS1 and PS2 Game Discs](#launching-ps1-and-ps2-game-discs) with support for Game ID, MechaPwn, and built-in PS1VmodeNeg
+- Significantly faster and smoother UI thanks to the removal of encrypted system files and numerous other optimisations.
+- A direct link to the [Game Collection](#game-collection) on the **Top Menu** for quick access
 - Faster loading of large game lists in the [Game Collection](#game-collection)
 - A music partition up to 114 GB for around 180 albums[*](#known-issues); originally limited to 5 GB
 - A contents partition up to 114 GB for the storage of movies and photos; originally limited to 5 GB
-- A direct link to the [Game Collection](#game-collection) on the **Top Menu** for quick access
 - DNAS authorization checks bypassed to enable access to the [online channels](#internet-channel)
 - [Online channels](#internet-channel) from Sony, Hudson, EA, Konami, Capcom, Namco, KOEI, Bandai, So-Net, and BIGLOBE
 - Original Japanese [online channels](#internet-channel) in Japanese on Japanese installs and in English on all other installs
+- Support for downloading unencrypted games via the [online Channel](#internet-channel)
 - **Audio Player** feature re-added to the [Music Channel](#music-channel) from an earlier release of PSBBN, allowing compatibility with NetMD MiniDisc Recorders[*](#known-issues)
 - Manual and troubleshooting pages regarding the **Audio Player** feature re-added to the user guide
 - Japanese QWERTY on-screen keyboard replaced with US English on-screen keyboard[*](#known-issues)
-- An option to swap the functions of the × and ○ buttons
+- An option to swap the functions of the × and ○ buttons added to the System Settings
 - An option to change screen settings (normally locked 4:3), with selectable modes: 4:3, Full, and 16:9.
 - Support for the PlayStation 2 DVD remote control[*](#known-issues)
 
@@ -1530,13 +1552,12 @@ You can find more troubleshooting advice on the xeRAbora website [here](https://
 ## Known Issues
 - PSBBN will freeze at the "PlayStation 2" logo when booting, if a third-party, unofficial HDD adapter is used. **An official Sony Network Adapter is required**.
 - PSBBN will freeze when launching games or apps if a mod chip is active. To use PSBBN, mod chips must be disabled.
-- In PSBBN, the × and ○ button swap is only supported on DualShock 2 controllers
-- In PSBBN, the media buttons on the PS2 DVD Remote Control are only supported on SCPH-5000x consoles with a built-in IR receiver. The remote control can behave erratically if no controller is plugged into Controller Port 1.
-- MiniDisc support is broken as of patch version 2.10 and above. I hope to fix this in a future update  
+- In PSBBN, the media buttons on the PS2 DVD Remote Control are only supported on SCPH-5000x consoles with a built-in IR receiver.
+- MiniDisc support is broken as of patch version 2.10 and above. I hope to fix this in a future update.
 - PSBBN defaults to a Japanese on-screen keyboard. A US English keyboard is also available. Press SELECT repeatedly to switch to it. Due to a bug, the spacebar on the US English keyboard doesn’t work. Instead, use the △ button on the controller to enter a space.
 - Music installed with the Music Installer is only playable if written to the first 3 GB of the music partition. Music ripped from audio CDs in the [Music Channel](#music-channel) is unaffected and can use the full capacity of the partition.
 - PSBBN only supports dates up to the end of 2030. When setting the time and date, the year must be set to 2030 or below.
-- Japanese PSBBN installations will fail on drives smaller than 128 GB
+- Japanese PSBBN installations will fail on drives smaller than 128 GB.
 - exFAT partition cannot exceed 2 TB. When using a larger drive, remaining space beyond that will be unusable.
 - **wLaunchELF** and other native PS2 apps may fail to create APA partitions on the PS2 drive. To avoid drive corruption, new APA partitions should only be created using the version of **PFS Shell** included with this project.
 - APA partitions must not be created beyond the space reserved for APA during installation. Doing so will overwrite data on the exFAT partition.
@@ -1569,7 +1590,7 @@ Please include all relevant log files:
 - Contains data from the [OPL-Games-Infos-Database-Project](https://github.com/GDX-X/OPL-Games-Infos-Database-Project) by [GDX-X](https://github.com/GDX-X)
 - Contains data from [`vmc_groups.list`](https://github.com/sync-on-luma/xebplus-neutrino-loader-plugin/blob/main/List%20Builder/vmc_groups.list) from [XEB+ neutrino Launcher Plugin](https://github.com/sync-on-luma/xebplus-neutrino-loader-plugin) by [sync-on-luma](https://github.com/sync-on-luma)
 - PSBBN Localization Team
-  - English — [CosmicScale](https://github.com/CosmicScale)
+  - English — [CosmicScale](https://github.com/CosmicScale) & [Vincent O.](https://github.com/DWGW001)
   - German — [Argo707](https://github.com/Argo707)
   - Italian — [plamadika](https://github.com/plamadika) & [lcipria](https://github.com/lcipria)
   - Brazilian Portuguese — [Emerson Teles (Emertels)](https://github.com/Emertels)

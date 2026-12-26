@@ -1,3 +1,1 @@
-• A Coleção de Jogos do PSBBN agora carrega significativamente mais rápido. Em testes realizados com um SSD contendo aproximadamente 200 jogos, o carregamento anteriormente levava cerca de 12 segundos. Agora é praticamente instantâneo!
-
-• A lista de jogos agora fica armazenada em cache e só é verificada em busca de alterações quando necessário. Na primeira vez que a Coleção de Jogos é iniciada, ou após a instalação ou remoção de jogos, o carregamento levará mais tempo.
+• As atualizações do software do sistema do PS2 foram totalmente restauradas. Após atualizar para a versão 5.1.2, todas as atualizações futuras serão disponibilizadas online diretamente no seu console.

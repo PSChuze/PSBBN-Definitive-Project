@@ -1,3 +1,1 @@
-• A PSBBN Játékgyűjtemény mostantól jelentősen gyorsabban töltődik be. Egy körülbelül 200 játékot tartalmazó SSD-vel végzett teszt során a betöltés korábban nagyjából 12 másodpercet vett igénybe. Most már gyakorlatilag azonnal betöltődik!
-
-• A játéklista mostantól gyorsítótárazva van, és csak szükség esetén ellenőrzi a rendszer, hogy történt-e változás. A Játékgyűjtemény első indításakor, illetve játékok telepítése vagy eltávolítása után a betöltés hosszabb időt vesz igénybe.
+• A PS2 rendszerszoftver-frissítései teljes mértékben helyreálltak. Az 5.1.2-es verzióra történő frissítés után minden további frissítés közvetlenül, online érkezik majd a konzolodra.

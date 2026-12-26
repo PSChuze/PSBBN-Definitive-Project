@@ -29,7 +29,7 @@ fi
 
 term_width=110
 
-version_check="4.0.0"
+version_check="5.1.0"
 
 # Set paths
 TOOLKIT_PATH="$(pwd)"
@@ -1024,18 +1024,20 @@ update_apps() {
 
     local needs_update=false
 
-    if [[ "$name" == "OPL" ]]; then
+    if [[ "$name" == "RiptOPL" ]]; then
         mkdir -p "${STORAGE_DIR}/__system/launcher"
-        if [ -f "$source" ] && [ -f "$destination" ]; then
-            local src_hash
-            local dst_hash
-            src_hash=$(md5sum "$source" | awk '{print $1}')
-            dst_hash=$(md5sum "$destination" | awk '{print $1}')
-
-            if [ "$src_hash" != "$dst_hash" ]; then
-                needs_update=true
-            fi
+        if [[ -f "${STORAGE_DIR}/__system/launcher/version.txt" ]]; then
+            current_ver=$(<"${STORAGE_DIR}/__system/launcher/version.txt")
         else
+            current_ver="0"
+        fi
+
+        echo "Current version is: $current_ver" >> "${LOG_FILE}"
+        echo "${UI_TEXT[UPDATE_APPS_2]} $current_ver"     
+        latest_ver=$(<"${ASSETS_DIR}/OPL/version.txt")
+
+        # Compare versions
+        if [[ "$(echo -e "$current_ver\n$latest_ver" | sort -V | tail -n 1)" != "$current_ver" ]]; then
             needs_update=true
         fi
     elif [[ "$name" == "Neutrino"  ]]; then
@@ -1070,6 +1072,9 @@ update_apps() {
         rsync $options "$source" "$destination" >>"${LOG_FILE}" 2>&1
         exit_code=${PIPESTATUS[0]}
         app_success_check "$name"
+        if [[ "$name" == "RiptOPL" ]]; then
+            cp "${ASSETS_DIR}/OPL/version.txt" "${STORAGE_DIR}/__system/launcher/version.txt"
+        fi
     else
         echo | tee -a "${LOG_FILE}"
         echo "$name: Already up-to-date." >> "${LOG_FILE}"
@@ -1518,6 +1523,7 @@ convert_bin(){
         while IFS= read -r -d '' cue; do
             base="${cue%.[cC][uU][eE]}"        # Full path minus .cue
             iso="${base}.iso"
+            zso="${base}.zso"
 
             if [[ -f "${base}.bin" ]]; then
                 bin="${base}.bin"
@@ -1529,7 +1535,7 @@ convert_bin(){
                 continue
             fi
 
-            if [[ -f "$iso" ]] || [[ -f "${OPL}/CD/$(basename "${cue%.*}").iso" ]]; then
+            if [[ -f "$iso" ]] || [[ -f "$zso" ]] || [[ -f "${OPL}/CD/$(basename "${cue%.*}").iso" ]] || [[ -f "${OPL}/CD/$(basename "${cue%.*}").zso" ]]; then
                 echo "Skipping. ISO already exists: '$(basename "$cue")'" >> "${LOG_FILE}"
                 echo "${UI_TEXT[CONVERT_BIN_3]} '$(basename "$cue")'"
                 continue
@@ -2806,7 +2812,7 @@ create_launcher_partitions() {
         # Check the value of available
         if [ "$available" -lt 8 ]; then
             echo "[!] Warning: Insufficient space for another partition." >> "${LOG_FILE}"
-            error_msg "Warning" "${UI_TEXT[WARN_PARTITION_MAX]}"
+            error_msg "Warning" "${UI_TEXT[ERROR_PARTITION_MAX]}"
             break
         fi
 
@@ -2986,6 +2992,19 @@ if [ "$POPS_PRESENT" = "1" ]; then
     fi
 fi
 
+COMMANDS="device ${DEVICE}\n"
+COMMANDS+="lcd ${SCRIPTS_DIR}/tmp\n"
+COMMANDS+="mount __sysconf\n"
+COMMANDS+="cd conf\n"
+COMMANDS+="get system.ini\n"
+COMMANDS+="umount\n"
+COMMANDS+="exit"
+echo -e "$COMMANDS" | sudo "${PFS_SHELL}" >/dev/null 2>&1
+
+ENTER=$(sed -n '/^\[pad\]/,/^\[/ {
+    s/^[[:space:]]*enter[[:space:]]*=[[:space:]]*\([0-9]*\).*/\1/p
+}' "${SCRIPTS_DIR}/tmp/system.ini" 2>/dev/null)
+
 MOUNT_OPL
 
 rm -rf "${OPL}/bbnl"
@@ -2996,10 +3015,10 @@ if [ "$OS" = "PSBBN" ]; then
     # Compare using sort -V
     if [ "$(printf '%s\n' "$psbbn_version" "$version_check" | sort -V | head -n1)" != "$version_check" ]; then
         echo "Warning: Your PSBBN Definitive Patch version ($psbbn_version) is older than the required version ($version_check)." >> "${LOG_FILE}"
-        echo "${UI_TEXT[ERROR_VERSION_3]} ($psbbn_version)"
-        echo "${UI_TEXT[ERROR_VERSION_4]} ($version_check)"
+        echo "${UI_TEXT[ERROR_VERSION_3]} $psbbn_version"
+        echo "${UI_TEXT[ERROR_VERSION_4]} $version_check"
 
-        if (( $(echo "${psbbn_version:-0} < 2.11" | bc -l) )); then
+        if [[ "$(printf '%s\n' "${psbbn_version:-0}" "2.11" | sort -V | head -n1)" != "2.11" ]]; then
             echo "${UI_TEXT[ERROR_VERSION_5]}"
         else
             echo "${UI_TEXT[ERROR_VERSION_6]}"
@@ -3020,7 +3039,6 @@ if [[ ! "$APA_SIZE" =~ ^[0-9]+$ ]]; then
 fi
 
 lang=$(awk -F' *= *' '$1=="LANG"{print $2}' "${OPL}/version.txt")
-ENTER=$(awk -F' *= *' '$1=="ENTER"{print $2}' "${OPL}/version.txt")
 echo "Language: $lang" >> "${LOG_FILE}"
 
 if [ -z "$APA_SIZE" ] || [ -z "$lang" ]; then
@@ -3229,7 +3247,12 @@ done
 # Compress PS2 ISOs?
 if [ "$LAUNCHER" = "OPL" ] && [ "$RA" = "n" ] &&
     {
-        { find "${GAMES_PATH}/DVD/" "${GAMES_PATH}/CD/" -maxdepth 1 -type f -iname "*.iso" | grep -q .; } ||
+        {
+            find "${GAMES_PATH}/DVD/" -maxdepth 1 -type f -iname "*.iso" | grep -q .
+        } ||
+        {
+            find "${GAMES_PATH}/CD/" -maxdepth 1 -type f \( -iname "*.iso" -o -iname "*.bin" \) | grep -q .
+        } ||
         { [ "$INSTALL_TYPE" = "copy" ] && find "${OPL}/DVD/" "${OPL}/CD/" -maxdepth 1 -type f -iname "*.iso" | grep -q .; }
     }
 then
@@ -3329,7 +3352,7 @@ fi
 if { find "${GAMES_PATH}/Ember/" -type f -iname "*.bin" -print -quit | grep -q . ||
      find "${GAMES_PATH}/Ember/" -maxdepth 1 -type f -iname "*.vcd" -print -quit | grep -q .; } ||
    { [ "$INSTALL_TYPE" = "copy" ] &&
-     { find "${OPL}/Ember/" -type f -iname "*.bin" -print -quit | grep -q . ||
+     { find "${OPL}/Ember/" -type f -iname "*.bin" ! -iname "bios.bin" -print -quit | grep -q . ||
        find "${OPL}/Ember/" -maxdepth 1 -type f -iname "*.vcd" -print -quit | grep -q .; }; }; then
     if [[ -f "${OPL}/Ember/settings.txt" ]]; then
         sed -i '/^display:/d' "${OPL}/Ember/settings.txt"
@@ -4416,7 +4439,7 @@ case "$lang" in
         ;;
 esac
 
-if [[ "$ENTER" == "O" ]]; then
+if [[ "$ENTER" == "0" ]]; then
     OPL_ENTER="0"
     R3CONFIG_ENTER="1"
     WLE_ENTER="0"
@@ -4542,7 +4565,7 @@ fi
 
 SPLASH
 rm -f "${STORAGE_DIR}/__system/launcher/"{OPNPS2LD.ELF,nhddl.elf}
-update_apps "OPL" "${ASSETS_DIR}/OPL/RIPTOPL-RA-UNPAKT.ELF" "${STORAGE_DIR}/__system/launcher/RIPTOPL-RA-UNPAKT.ELF" "-t --progress"
+update_apps "RiptOPL" "${ASSETS_DIR}/OPL/RIPTOPL-RA-UNPAKT.ELF" "${STORAGE_DIR}/__system/launcher/RIPTOPL-RA-UNPAKT.ELF" "-t --progress"
 
 echo >> "${LOG_FILE}"
 if [ "$OS" = "PSBBN" ]; then
@@ -4701,7 +4724,7 @@ unmount_apa
 
 HDL_TOC
 
-delete_partition=$(grep -o 'PP\.[^ ]\+' "$hdl_output")
+delete_partition=$(awk '$4 == "8MB" && $5 ~ /^PP\./ {print $5}' "$hdl_output")
 
 # Never rmpart a title partition this toolkit installed directly (PlayOnline,
 # Nobunaga, Minna no Golf, pop'n). PSBBN cannot regenerate those, so deleting
@@ -4744,7 +4767,7 @@ if [ -n "$delete_partition" ]; then
 
     HDL_TOC
 
-    delete_partition=$(grep -o 'PP\.[^ ]\+' "$hdl_output")
+    delete_partition=$(awk '$4 == "8MB" && $5 ~ /^PP\./ {print $5}' "$hdl_output")
     # The protected partitions are intentionally NOT deleted, so exclude them
     # from the "failed to delete" re-check too (same keep-list as above).
     delete_partition=$(printf '%s\n' "$delete_partition" | grep -vxF -f <(printf '%s\n' "$KEEP_LIST"))

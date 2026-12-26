@@ -13,7 +13,7 @@ PSBBN es el software oficial de Sony para PlayStation 2, lanzado exclusivamente 
 - Ver videos en el Canal de Películas
 - Transferir fotos desde una cámara digital y verlas en el Canal de Fotos
 
-El **PSBBN Definitive Project** (anteriormente el parche definitivo en inglés PSBBN) comenzó en 2023 como un parche en inglés para PSBBN, pero se expandió constantemente mucho más allá de su alcance original. Este proyecto ahora admite varios idiomas y tiene como objetivo proporcionar la configuración definitiva para el disco interno de PlayStation 2.
+El **PSBBN Definitive Project** (anteriormente el parche definitivo en inglés PSBBN) comenzó en 2023 como un parche en inglés para PSBBN, pero se expandió constantemente mucho más allá de su alcance original. Este proyecto ahora es compatible con varios idiomas y busca preservar la estética y la experiencia originales de PSBBN, al mismo tiempo que introduce mejoras de calidad de vida, con el objetivo de ofrecer la configuración definitiva para el disco duro interno de PlayStation 2.
 
 Puede obtener más información sobre el software PSBBN original en [Wikipedia](https://en.wikipedia.org/wiki/PlayStation_Broadband_Navigator) y seguir el desarrollo de este proyecto en mi [canal de YouTube](https://www.youtube.com/@CosmicScaleFactor).
 
@@ -65,6 +65,26 @@ Ambas opciones de instalación ofrecen:
 
 # Registro de Cambios
 
+**23 de diciembre de 2026 - ¡Actualizaciones del software del sistema PSBBN completamente restauradas!**
+
+<img width="480" height="480" alt="5 1 2-mini" src="https://github.com/user-attachments/assets/8ec7ea4a-db7a-4a62-b347-560b9fc36bf1" />
+
+En una actualización anterior del PSBBN Definitive Project, se restauraron las actualizaciones del sistema en línea, pero la funcionalidad estaba limitada a la actualización del menú principal.
+
+Con la versión 5.1.2, ahora se ofrece compatibilidad completa con las actualizaciones del software del sistema. Las actualizaciones estarán firmadas digitalmente, y esta versión incorpora la clave pública que PSBBN necesita para verificarlas. Con la actualización de HOSDMenu MBR, estas eran las últimas piezas que faltaban para completar el rompecabezas.
+
+Para actualizar, selecciona [Actualizar software del sistema PS2](#actualizar-software-del-sistema-ps2) desde el [Menú principal](#main-menu) del PSBBN Definitive Project. Después de actualizar a la versión 5.1.2, todas las actualizaciones futuras se distribuirán en línea directamente a tu consola.
+
+**15 de diciembre de 2026: Localización al ruso**  
+El proyecto PSBBN Definitive ya está completamente localizado al ruso. Los usuarios de Windows deben descargar la versión más reciente del [PSBBN Launcher For Windows:](#instalación-en-windows). Puedes cambiar el idioma de tu instalación de [PSBBN](#psbbn) desde el menú [Extras opcionales](#extras-opcionales).
+
+**12 de diciembre de 2026 - PSBBN Definitive Patch 5.1.0**
+- Ahora puedes cambiar el comportamiento del botón ○ en los **Ajustes del sistema** de PSBBN, eligiendo entre *Aceptar* y *Atrás*. Cuando se selecciona *Atrás*, las indicaciones de los botones que aparecen en la parte inferior de la pantalla se muestran ahora con la orientación correcta, con «Aceptar» a la izquierda y «Atrás» a la derecha.
+- La interfaz de usuario ahora es considerablemente más rápida y fluida gracias a la eliminación de los archivos del sistema cifrados y a numerosas optimizaciones adicionales.
+- Se ha añadido compatibilidad con la descarga e instalación de juegos sin cifrar a través del [Canal de Internet](#canal-de-internet).
+
+Para actualizar, selecciona [Actualizar software del sistema PS2](#actualizar-software-del-sistema-ps2) desde el [Menú principal](#main-menu) del PSBBN Definitive Project.
+
 **26 de Noviembre de 2026: ¡Adiós POPStarter! ¡Hola Ember, RetroAchievements, RiptOPL y Más!**
 
 <p></p>
@@ -114,7 +134,7 @@ Ambas opciones de instalación ofrecen:
 
 [![Actualización PSBBN: ¡Actualizaciones del Sistema en Línea Restauradas!](https://github.com/user-attachments/assets/f783552d-b7ba-4e5d-a516-cf998b26a353)](https://youtu.be/GNqpk_AuRhk)
 
-- PSBBN ahora admite la descarga de actualizaciones del sistema directamente a la consola PS2 a través de un servidor de actualizaciones personalizado. Esta característica requiere PSBBN Definitive Patch v4.3.0. Actualice usando la opción [Actualizar software del sistema PS2](#actualizar-el-software-del-sistema-ps2).
+- PSBBN ahora admite la descarga de actualizaciones del sistema directamente a la consola PS2 a través de un servidor de actualizaciones personalizado. Esta característica requiere PSBBN Definitive Patch v4.3.0. Actualice usando la opción [Actualizar software del sistema PS2](#actualizar-software-del-sistema-ps2).
 </details>
 
 <details>
@@ -189,7 +209,7 @@ Ambas opciones de instalación ofrecen:
 - Personalice el orden en que aparecen las categorías, como Juegos de PS2, Juegos de PS1, Iniciadores y Aplicaciones, lo que le brinda control total sobre cómo está organizada su biblioteca.
 
 **Menú OSD:**
-- [OSDMenu MBR](#osdmenu-mbr) y [HOSDMenu](#hosdmenu) actualizados a [v1.3.0](#https://github.com/pcm720/OSDMenu/releases/tag/v1.3.0).
+- [OSDMenu MBR](#osdmenu-mbr) y [HOSDMenu](#hosdmenu) actualizados a [v1.3.0](https://github.com/pcm720/OSDMenu/releases/tag/v1.3.0).
 - Se redujo el tiempo de inicio de [PSBBN](#psbbn).
 - Se agregó soporte para [teclas de inicio del gamepad] adicionales (#opciones-de-arranque). Ahora se admiten todas las claves excepto `L3` y `R3`.
 - [R3CONFIGURADOR](#configurador-r3) actualizado a [v1.3.0](https://github.com/saildot4k/R3CONFIGURATOR/releases/tag/v1.3.0).
@@ -197,7 +217,7 @@ Ambas opciones de instalación ofrecen:
 **Otros Cambios:**
 - POPSLoader actualizado a la última versión rodante
 - Instalación del controlador ATA BDM Assault más sencilla con POPSLoader
-- [wLaunchELF_R3Z](#lanzamientoelf-r3z) actualizado a [v4.75](#https://github.com/saildot4k/wLaunchELF_R3Z/releases/tag/v4.75)
+- [wLaunchELF_R3Z](#lanzamientoelf-r3z) actualizado a [v4.75](https://github.com/saildot4k/wLaunchELF_R3Z/releases/tag/v4.75)
 - La configuración de idioma para [wLaunchELF_R3Z](#lanzamientoelf-r3z) y POPSLoader ahora se configura automáticamente.
 - La configuración de [Configuración del botón](#reassign-X-and-Círculo-buttons) para [wLaunchELF_R3Z](#lanzamientoelf-r3z) ahora se establece automáticamente.
 - Se agregó una traducción al portugués brasileño de [PSBBN Definitive Project README](https://github.com/CosmicScale/PSBBN-Definitive-Project/blob/main/README-PT-BR.md).
@@ -215,7 +235,7 @@ Ambas opciones de instalación ofrecen:
 - Los scripts **PSBBN Definitive Project** se han traducido completamente al inglés, japonés, francés, español, alemán, italiano y portugués de Brasil. El idioma de su sistema operativo se detecta automáticamente y el proyecto se ejecuta en ese idioma, siendo el inglés de forma predeterminada si no está disponible. Los usuarios de **Windows** deberán actualizar a la última versión de **[PSBBN Launcher for Windows](https://github.com/CosmicScale/PSBBN-Definitive-Project/releases/download/latest/PSBBN-Launcher-For-Windows.ps1)** para que esta función funcione.
 - El [Instalador de juegos](#instalar-juegos-y-aplicaciones) ahora cuenta con un [Selector de juegos](#selector-de-juegos), que le permite seleccionar qué juegos mostrar en la [Colección de juegos](#colección-de-juegos) y el [Navegador](#hosdmenu). Si tiene una colección grande, limitar la cantidad de juegos mostrados puede mejorar su experiencia de navegación.
 - Los juegos de PS1 ahora se instalan en la partición exFAT junto con los juegos y aplicaciones de PS2, eliminando las limitaciones de espacio causadas por APA. Los juegos previamente instalados permanecerán en la partición `POPS` y seguirán siendo reproducibles. Para jugar juegos de PS1 desde la partición exFAT, **DEBE** instalar los controladores ATA BDM Assault en una tarjeta de memoria de PS2.
-- Los juegos de PS1 almacenados en un [recurso compartido de red SMB](#launching-ps1-games-from-smb) ahora se pueden iniciar desde la [Colección de juegos](#colección-de-juegos) y el [Navegador](#hosdmenu). Coloque un `POPSTARTER.ELF` renombrado con el prefijo `SB.` en la carpeta `POPS`, luego ejecute el [Instalador del juego] (#instalar-juegos-y-aplicaciones).
+- Los juegos de PS1 almacenados en un [recurso compartido de red SMB](#lanzamiento-de-juegos-de-ps1-desde-smb-y-dispositivos-externos) ahora se pueden iniciar desde la [Colección de juegos](#colección-de-juegos) y el [Navegador](#hosdmenu). Coloque un `POPSTARTER.ELF` renombrado con el prefijo `SB.` en la carpeta `POPS`, luego ejecute el [Instalador del juego] (#instalar-juegos-y-aplicaciones).
 - Se ha agregado la aplicación POPSLoader. Esto te permite navegar y cargar fácilmente juegos de PS1. POPSLoader se puede iniciar desde la [Colección de juegos](#colección-de-juegos) o Menu Navigator, el [HOSDMenu](#hosdmenu) Navegador o menú del sistema, y ​​manteniendo presionado [△](#opciones-de-arranque) en el arranque.
 - La integración de POPSLoader se agregó al [Instalador de juegos] (#instalar-juegos-y-aplicaciones), las ilustraciones del juego se descargan automáticamente para todos tus juegos de PS1.
 - **wLaunchELF-ISR** ha sido reemplazado por [wLaunchELF-R3Z](#lanzamientoelf-r3z), agregando soporte para administrar archivos en la partición exFAT del disco interno. Ahora se puede iniciar en el arranque manteniendo presionado el botón [START](#opciones-de-arranque).
@@ -227,7 +247,7 @@ Ambas opciones de instalación ofrecen:
   - Se ha eliminado la selección de idioma. Ahora se instala automáticamente en el mismo idioma que su sistema operativo y, de forma predeterminada, se instala en inglés si ese idioma no está disponible.
 - [Instalador exclusivo de HOSDMenu](#instalar-hosdmenu-únicamente):
   - Le permite reservar espacio para futuras particiones APA. Se puede reservar hasta el 50% de la capacidad del disco (máximo 2 TB).
-- [Instalador del juego](https://u0.link):
+- [Instalador del juego](#instalar-juegos-y-aplicaciones):
   - La configuración de idioma y botones ahora se establece automáticamente en OPL y [R3CONFIGURATOR](#configurador-r3) para que coincida con la configuración de instalación.
   - Los juegos de PS2 ahora se muestran primero en la [Colección de juegos](#colección-de-juegos) y el [Navegador](#hosdmenu), seguidos de los juegos de PS1 y las aplicaciones caseras.
   - La salida del [Game Installer](#instalar-juegos-y-aplicaciones) se ha optimizado y ahora incluye barras de progreso.
@@ -308,7 +328,7 @@ Ambas opciones de instalación ofrecen:
 **Más Idiomas:**
 - Además de inglés, japonés y alemán, PSBBN ahora está disponible en italiano, portugués brasileño y español.
 
-**[Actualizar el Software del Sistema PS2:](#actualizar-el-software-del-sistema-ps2)**
+**[Actualizar software del sistema PS2:](#actualizar-software-del-sistema-ps2)**
 - Reemplaza **Actualizar el software PSBBN**. Esta nueva opción actualiza el software del sistema **[PSBBN](#psbbn)** y **[OSDMenu](#hosdmenu)**.
 - **PSBBN Definitive Project** **[Menú Principal](#menú-principal)** ahora muestra una notificación cuando **actualizaciones de software del sistema PS2** están disponibles
 
@@ -459,7 +479,7 @@ Parcha **HDD-OSD** e introduce varias mejoras:
 - **[Game Installer](#instalar-juegos-y-aplicaciones)** ahora requiere **PSBBN Definitive Project v4.0.0** y superior o **[HOSDMenu-only](#instalar-hosdmenu-únicamente)**
 - Agrega compatibilidad solo con configuraciones **[HOSDMenu](#hosdmenu)**
 - Actualizaciones **[OSDMenu MBR](#osdmenu-mbr)** y **[HOSDMenu](#hosdmenu)** si hay versiones más nuevas disponibles
-- Actualiza **Menu Navigator** con accesos directos al iniciador de juegos seleccionado (**OPL** o **NHDDL**), **[HOSDMenu](#hosdmenu)** y **[wLaunchELF_ISR](#wlaunchelf_isr)**
+- Actualiza **Menu Navigator** con accesos directos al iniciador de juegos seleccionado (**OPL** o **NHDDL**), **[HOSDMenu](#hosdmenu)** y **wLaunchELF_ISR**
 - Actualiza la configuración **[HOSDMenu](#hosdmenu)** para mostrar las aplicaciones homebrew instaladas en el **menú OSDSYS**
 - Convierte automáticamente archivos `BIN/CUE` de PS1 a `VCD` y archivos `BIN/CUE` de PS2 a `ISO`
 - Los juegos de PS1 ahora se copian y sincronizan a través de `PFS FUSE` usando `rsync`, con progreso visible durante la transferencia
@@ -507,7 +527,7 @@ Parcha **HDD-OSD** e introduce varias mejoras:
 
 **General:**
 - Se agregó soporte para sistemas ARM64. Probado en una Raspberry Pi con la última versión del sistema operativo Raspberry Pi
-- `BOOT.ELF` reemplazado con [compatible con SAS](#save-application-system-sas) [wLaunchELF_ISR](#wlaunchelf_isr) versión 4.43x_isr-bb13043
+- `BOOT.ELF` reemplazado con [compatible con SAS](#save-application-system-sas) wLaunchELF_ISR versión 4.43x_isr-bb13043
 - Se eliminó `PS1VModeNeg.elf`
 - Cambia la configuración regional de `en_US.UTF-8` a `C.UTF-8` (algunos sistemas carecían de `en_US.UTF-8`), lo que garantiza que la salida del script y los registros permanezcan en inglés y previene fallas relacionadas
 - Manejo mejorado del montaje y desmontaje de particiones APA
@@ -604,7 +624,7 @@ El parche v2.11 se puede instalar ejecutando el [script del instalador PSBBN] (#
 - Agrega soporte para Grupos de VMC y corrección de errores.
 
 **LanzamientoELF**
-- Actualizado a [wLaunchELF v4.43x_isr](#wlaunchelf_isr). Mejora la estabilidad y agrega soporte para exFAT en unidades externas y MMCE (exploración de tarjetas SD en MemCard Pro 2/SD2PSX).
+- Actualizado a wLaunchELF v4.43x_isr. Mejora la estabilidad y agrega soporte para exFAT en unidades externas y MMCE (exploración de tarjetas SD en MemCard Pro 2/SD2PSX).
 
 </details>
 
@@ -686,7 +706,7 @@ El parche v2.11 se puede instalar ejecutando el [script del instalador PSBBN] (#
 
 - Se agregó soporte para [Save Application System (SAS)](#save-application-system-sas). Los archivos `PSU` ahora también se pueden colocar en la carpeta local `games/APPS` de su PC y se instalarán mediante el script `03-Game-Installer.sh`.
 - Se agregó soporte para HDD-OSD al script `03-Game-Installer.sh`. Los iconos 3D ahora se descargan desde [HDD-OSD Icon Database](https://github.com/cosmicscale/hdd-osd-icon-database)
-- Nuevo script: [04-Extras.sh](#extras-opcionales). Se agregó la capacidad de instalar HDD-OSD y [PlayStation 2 Basic Boot Loader (PS2BBL)](#playstation-2-basic-boot-loader-ps2bbl)
+- Nuevo script: [04-Extras.sh](#extras-opcionales). Se agregó la capacidad de instalar HDD-OSD y PlayStation 2 Basic Boot Loader (PS2BBL)
 - Cree sus propios íconos HDD-OSD con las [Plantillas de íconos HDD-OSD] (https://github.com/CosmicScale/HDD-OSD-Icon-Database/releases/download/v1.0.0/HDD-OSD-Icon-Templates.zip)
 - Traduzca PSBBN usando el [Paquete de traducción](https://github.com/CosmicScale/PSBBN-Definitive-Project/issues/299) para localizar el software a diferentes idiomas.
 
@@ -888,7 +908,7 @@ Realiza una instalación nueva de [PSBBN](#psbbn) y [HOSDMenu](#hosdmenu)
 2. [Instalar HOSDMenu únicamente](#instalar-hosdmenu-únicamente) (se admiten adaptadores HDD de terceros)
 Realiza una instalación nueva [HOSDMenu](#hosdmenu)
 
-3. [Actualizar el software del sistema PS2](#actualizar-el-software-del-sistema-ps2)
+3. [Actualizar software del sistema PS2](#actualizar-software-del-sistema-ps2)
 Actualiza una instalación existente de [PSBBN](#psbbn) y [HOSDMenu](#hosdmenu) a la última versión
 
 4. [Instalar juegos y aplicaciones](#instalar-juegos-y-aplicaciones)
@@ -936,7 +956,7 @@ Opcionalmente, puede reservar espacio en la unidad para uso futuro. Este espacio
 
 Luego se crea una partición exFAT utilizando el espacio restante en el disco (hasta 2 TB) para almacenar juegos y aplicaciones.
 
-## Actualizar el Software del Sistema PS2
+## Actualizar software del sistema PS2
 Al seleccionar esta opción, se buscan en línea las últimas versiones del **software del sistema PSBBN**, **Paquete de idiomas**, [Canales en línea](#canal-de-internet) y [Menú OSDM](#hosdmenu), y luego instala automáticamente las actualizaciones disponibles. Todos tus juegos, configuraciones y datos personales permanecen intactos.
 
 ## Instalar Juegos y Aplicaciones
@@ -1131,17 +1151,19 @@ El **Parche Definitivo** mejora y amplía su funcionalidad, ofreciendo:
 - Compatibilidad con discos duros grandes: originalmente limitado a 128 GB. Ahora se admiten unidades de hasta 2 TB mediante [APA-Jail](#apa-jail)
 - Las actualizaciones del sistema en línea se redirigen a un servidor personalizado, lo que permite instalar actualizaciones de parches definitivas directamente en su consola.
 - [Inicie discos de juegos de PS1 y PS2](#lanzamiento-de-discos-de-juegos-de-ps1-y-ps2) con soporte para Game ID, MechaPwn y PS1VmodeNeg integrado
+- Interfaz de usuario considerablemente más rápida y fluida gracias a la eliminación de los archivos del sistema cifrados y a numerosas optimizaciones adicionales
+- Un enlace directo a la [Colección de juegos](#colección-de-juegos) en el **Menú superior** para un acceso rápido
 - Carga más rápida de listas de juegos grandes en la [Colección de juegos](#colección-de-juegos)
 - Una partición de música de hasta 114 GB para alrededor de 180 álbumes[*](#problemas-conocidos); originalmente limitado a 5 GB
 - Una partición de contenidos de hasta 114 GB para el almacenamiento de películas y fotografías; originalmente limitado a 5 GB
-- Un enlace directo a la [Colección de juegos](#colección-de-juegos) en el **Menú superior** para un acceso rápido
 - Se omiten las comprobaciones de autorización de DNAS para permitir el acceso a los [canales en línea](#canal-de-internet)
 - [Canales en línea](#canal-de-internet) de Sony, Hudson, EA, Konami, Capcom, Namco, KOEI, Bandai, So-Net y BIGLOBE
+- Compatibilidad con la descarga de juegos sin cifrar a través del [Canales en línea](#canal-de-internet).
 - Japonés original [canales en línea](#canal-de-internet) en japonés en instalaciones japonesas y en inglés en todas las demás instalaciones
 - Función **Reproductor de audio** agregada nuevamente al [Canal de música](#canal-de-música) desde una versión anterior de PSBBN, lo que permite compatibilidad con grabadoras MiniDisc NetMD[*](#problemas-conocidos)
 - Páginas de manual y solución de problemas relacionadas con la función **Reproductor de audio** agregadas nuevamente a la guía del usuario
 - Teclado en pantalla QWERTY japonés reemplazado por teclado en pantalla en inglés estadounidense[*](#problemas-conocidos)
-- Una opción para intercambiar las funciones de los botones × y ○
+- Se ha añadido a los Ajustes del sistema una opción para intercambiar las funciones de los botones × y ○.
 - Una opción para cambiar la configuración de la pantalla (normalmente bloqueada 4:3), con modos seleccionables: 4:3, Completo y 16:9.
 - Soporte para el control remoto del DVD de PlayStation 2[*](#problemas-conocidos)
 
@@ -1445,9 +1467,8 @@ Puede encontrar más consejos para la solución de problemas en el sitio web de 
 ## Problemas Conocidos
 - PSBBN se congelará en el logotipo de "PlayStation 2" al iniciar, si se utiliza un adaptador HDD no oficial de terceros. **Se requiere un adaptador de red oficial de Sony**.
 - PSBBN se congelará al iniciar juegos o aplicaciones si un chip mod está activo. Para usar PSBBN, los chips mod deben estar desactivados.
-- En PSBBN, el intercambio de botones × y ○ solo se admite en controladores DualShock 2
-- En PSBBN, los botones multimedia en el control remoto de DVD de PS2 solo se admiten en consolas SCPH-5000x con un receptor de infrarrojos incorporado. El control remoto puede comportarse de manera errática si no hay ningún controlador conectado al puerto del controlador 1.
-- La compatibilidad con MiniDisc no funciona a partir de la versión del parche 2.10 y superiores. Espero solucionar este problema en una actualización futura
+- En PSBBN, los botones multimedia en el control remoto de DVD de PS2 solo se admiten en consolas SCPH-5000x con un receptor de infrarrojos incorporado.
+- La compatibilidad con MiniDisc no funciona a partir de la versión del parche 2.10 y superiores. Espero solucionar este problema en una actualización futura.
 - PSBBN tiene por defecto un teclado japonés en pantalla. También está disponible un teclado en inglés de EE. UU. Presione SELECT repetidamente para cambiar a él. Debido a un error, la barra espaciadora del teclado en inglés de EE. UU. no funciona. En su lugar, use el botón △ en el controlador para ingresar un espacio.
 - La música instalada con Music Installer solo se puede reproducir si se escribe en los primeros 3 GB de la partición de música. La música extraída de CD de audio en el [Canal de música](#canal-de-música) no se ve afectada y puede utilizar toda la capacidad de la partición.
 - PSBBN solo admite fechas hasta finales de 2030. Al configurar la hora y la fecha, el año debe establecerse en 2030 o menos.
@@ -1484,7 +1505,7 @@ Los usuarios de **Linux** pueden encontrar estos registros en `PSBBN-Definitive-
 - Contiene datos del [OPL-Games-Infos-Database-Project](https://github.com/GDX-X/OPL-Games-Infos-Database-Project) de [GDX-X](https://github.com/GDX-X)
 - Contiene datos de [`vmc_groups.list`](https://github.com/sync-on-luma/xebplus-neutrino-loader-plugin/blob/main/List%20Builder/vmc_groups.list) de [XEB+ neutrino Launcher Plugin](https://github.com/sync-on-luma/xebplus-neutrino-loader-plugin) de [sync-on-luma](https://github.com/sync-on-luma)
 - PSBBN Equipo de localización
-  - Inglés — [CosmicScale](https://github.com/CosmicScale)
+  - Inglés — [CosmicScale](https://github.com/CosmicScale) & [Vincent O.](https://github.com/DWGW001)
   - Alemán — [Argo707](https://github.com/Argo707)
   - Italiano — [plamadika](https://github.com/plamadika) & [lcipria](https://github.com/lcipria)
   - Portugués brasileño — [Emerson Teles (Emertels)](https://github.com/Emertels)

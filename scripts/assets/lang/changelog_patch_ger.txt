@@ -1,3 +1,1 @@
-• Die PSBBN-Spielesammlung lädt jetzt deutlich schneller. Bei Tests mit einer SSD und etwa 200 Spielen dauerte das Laden zuvor ungefähr 12 Sekunden. Jetzt erfolgt es praktisch sofort!
-
-• Die Spielliste wird jetzt zwischengespeichert und nur bei Bedarf auf Änderungen überprüft. Beim ersten Start der Spielesammlung sowie nach der Installation oder dem Entfernen von Spielen dauert das Laden länger.
+• Die Systemsoftware-Updates der PS2 wurden vollständig wiederhergestellt. Nach dem Update auf Version 5.1.2 werden alle zukünftigen Updates online direkt auf deine Konsole übertragen.
